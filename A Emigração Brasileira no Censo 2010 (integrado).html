@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Emigração Brasileira no Censo 2010 — IBGE</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+<style>
+
+:root{
+  --ink:#12262B; --ink-soft:#3C575E; --muted:#6E838A;
+  --paper:#EEF1EE; --card:#FFFFFF; --line:#DBE2DE;
+  --fb:#1B7A6B; --usb:#C0802A; --other:#7D8F97; --flag:#A8452F;
+  --radius:3px; --gap:18px;
+  --serif:"Charter","Bitstream Charter","Sitka Text",Cambria,"Georgia Pro",Georgia,"Times New Roman",serif;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;
+  font-feature-settings:"tnum" 1,"lnum" 1;padding:24px 20px 60px}
+.wrap{max-width:1240px;margin:0 auto}
+
+.idb-logo{display:block;height:42px;width:auto;margin-bottom:14px}
+.masthead{padding-top:2px;margin-bottom:22px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+.masthead h1{font-family:var(--serif);font-size:clamp(24px,2.9vw,38px);line-height:1.12;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.masthead .standfirst{margin-top:10px;font-size:14px;color:var(--ink-soft);max-width:64ch}
+.controls{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.switch{display:inline-flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:7px 14px 7px 11px;font-size:13px;color:var(--ink-soft);cursor:pointer;user-select:none;white-space:nowrap}
+.switch:focus-within{outline:2px solid var(--fb);outline-offset:2px}
+.switch input{accent-color:var(--fb);width:15px;height:15px;cursor:pointer}
+.btn{font:inherit;font-size:13px;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:7px 14px;cursor:pointer}
+.btn:hover{border-color:var(--ink-soft);color:var(--ink)}
+
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 22px;font-size:12.5px;color:var(--ink-soft)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.swatch{width:11px;height:11px;border-radius:2px;flex:none}
+.sw-fb{background:var(--fb)}.sw-usb{background:var(--usb)}.sw-other{background:var(--other)}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:28px}
+.kpi{background:var(--card);padding:16px 18px 15px}
+.kpi .k-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kpi .k-value{font-family:var(--serif);font-size:31px;line-height:1.1;margin:7px 0 3px;font-weight:600}
+.kpi .k-sub{font-size:12.5px;color:var(--ink-soft)}
+.kpi.accent .k-value{color:var(--fb)}
+.kpi.model .k-value{color:var(--usb)}
+
+section{margin-bottom:30px}
+.sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--ink);padding-bottom:7px;margin-bottom:var(--gap)}
+.sec-num{font-family:var(--mono);font-size:12px;color:var(--flag);letter-spacing:.04em}
+.sec-head h2{font-family:var(--serif);font-size:20px;font-weight:600;letter-spacing:-.005em}
+.sec-head .sec-note{margin-left:auto;font-size:12px;color:var(--muted);text-align:right}
+
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:var(--gap)}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--gap)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px 18px;min-width:0}
+.card h3{font-size:13.5px;font-weight:650;letter-spacing:-.005em}
+.card .universe{font-size:11.5px;color:var(--muted);margin-top:3px;margin-bottom:12px;line-height:1.35}
+.chart-box{position:relative;height:290px}
+.chart-box.tall{height:430px}
+.chart-box.short{height:210px}
+.chart-box.ten{height:360px}
+
+.stat-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.stat{background:var(--card);padding:13px 15px}
+.stat .s-label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.stat .s-value{font-family:var(--serif);font-size:23px;margin-top:5px;color:var(--fb)}
+.stat .s-value.model{color:var(--usb)}
+.stat .s-value.alert{color:var(--flag)}
+.stat .s-cmp{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+
+.matrix{width:100%;border-collapse:collapse;font-size:13px}
+.matrix td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:top}
+.matrix tr:first-child td{border-top:none}
+.matrix td.cat{font-weight:620;width:230px}
+.matrix td.chan{color:var(--ink-soft)}
+.meter{display:inline-flex;gap:3px;margin-right:9px;vertical-align:middle}
+.meter i{width:9px;height:9px;border-radius:2px;background:var(--line);display:block}
+.meter i.on{background:var(--flag)}
+.meter i.on.lo{background:var(--fb)}
+.meter i.on.mid{background:var(--usb)}
+.badge{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.note-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.note-card{background:var(--card);padding:15px 17px}
+.note-card h4{font-size:13px;font-weight:650;margin-bottom:3px}
+.note-card .sub{font-size:11.5px;color:var(--flag);font-weight:600;margin-bottom:7px}
+.note-card p{font-size:12.5px;color:var(--ink-soft);line-height:1.45}
+
+.table-tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;align-items:center}
+.table-tools select,.table-tools input{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);
+  border-radius:var(--radius);background:var(--card);color:var(--ink)}
+.table-tools input{min-width:210px}
+.universe-line{font-size:12px;color:var(--muted);margin-bottom:10px;min-height:18px}
+.table-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;max-height:520px;overflow-y:auto}
+table#tbl{width:100%;border-collapse:collapse;font-size:13px}
+#tbl thead th{position:sticky;top:0;background:var(--card);z-index:3;text-align:right;padding:10px 12px;
+  border-bottom:1.5px solid var(--ink);font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);white-space:nowrap;cursor:pointer;user-select:none;font-weight:650}
+#tbl thead th:first-child,#tbl thead th:nth-child(2),#tbl thead th:nth-child(4),#tbl thead th:nth-child(5){text-align:left}
+#tbl thead th:hover{color:var(--ink)}
+#tbl thead th[aria-sort="ascending"]:after{content:"▲";font-size:8px;margin-left:5px}
+#tbl thead th[aria-sort="descending"]:after{content:"▼";font-size:8px;margin-left:5px}
+#tbl tbody td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+#tbl tbody td:first-child,#tbl tbody td:nth-child(2),#tbl tbody td:nth-child(4),#tbl tbody td:nth-child(5){text-align:left}
+#tbl tbody td:first-child{color:var(--muted);font-size:11.5px;white-space:nowrap}
+#tbl tbody tr:hover td{background:#F7F9F7}
+.tier{font-family:var(--mono);font-size:10.5px;white-space:nowrap}
+.tier.a{color:var(--fb)}.tier.b{color:var(--usb)}.tier.c{color:var(--flag)}
+.key{font-size:11.5px;color:var(--muted);margin-top:9px;display:flex;flex-wrap:wrap;gap:4px 18px}
+
+footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);
+  display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+
+@media (max-width:860px){
+  .idb-logo{height:34px}
+  .masthead h1{white-space:normal;font-size:clamp(24px,6vw,32px)}
+  .masthead{grid-template-columns:1fr}
+  .controls{align-items:flex-start;flex-direction:row;flex-wrap:wrap}
+  .sec-head .sec-note{display:none}
+  .matrix td.cat{width:auto}
+}
+@media print{
+  body{background:#fff;padding:0}
+  .controls,.table-tools{display:none}
+  .card,.kpis,.stat-strip,.table-wrap,.note-cards{break-inside:avoid;box-shadow:none}
+  .table-wrap{max-height:none}
+  section{break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.masthead{grid-template-columns:1fr;row-gap:0}
+.masthead h1{max-width:none;white-space:nowrap}
+.masthead .standfirst{max-width:none;margin-top:10px}
+.masthead .controls{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-top:16px}
+@media (max-width:900px){
+  .masthead h1{white-space:normal;font-size:clamp(24px,5vw,34px)}
+  .masthead .controls{justify-content:flex-start}
+}
+
+
+/* ---- seções complementares ---- */
+.chart-box.xl{height:560px}
+.chart-box.mid{height:340px}
+.tbl2{width:100%;border-collapse:collapse;font-size:13px}
+.tbl2 thead th{position:sticky;top:0;background:var(--card);z-index:3;text-align:right;padding:10px 12px;
+  border-bottom:1.5px solid var(--ink);font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);white-space:nowrap;user-select:none;font-weight:650}
+.tbl2 thead th.sortable{cursor:pointer}
+.tbl2 thead th.sortable:hover{color:var(--ink)}
+.tbl2 thead th[aria-sort="ascending"]:after{content:"▲";font-size:8px;margin-left:5px}
+.tbl2 thead th[aria-sort="descending"]:after{content:"▼";font-size:8px;margin-left:5px}
+.tbl2 tbody td{white-space:nowrap;padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.tbl2 th.l,.tbl2 td.l{text-align:left}
+.tbl2 tbody tr:hover td{background:#F7F9F7}
+.tbl2 .bar{display:inline-block;height:8px;border-radius:2px;background:var(--fb);vertical-align:middle;margin-left:6px}
+table.heat{border-collapse:separate;border-spacing:2px;font-size:11.5px;width:100%;min-width:760px}
+table.heat th{font-weight:600;color:var(--ink-soft);padding:4px 6px;white-space:nowrap}
+table.heat thead th{height:96px;vertical-align:bottom;text-align:left}
+table.heat thead th span{display:inline-block;transform:rotate(-50deg);transform-origin:left bottom;width:18px;white-space:nowrap}
+table.heat tbody th{text-align:right;font-weight:500}
+table.heat td{text-align:center;padding:4px 2px;border-radius:2px;font-variant-numeric:tabular-nums;min-width:40px}
+table.heat tr.reg-start th,table.heat tr.reg-start td{border-top:1.5px solid var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<img class="idb-logo" alt="Instituto Diáspora Brasil" src="data:image/png;base64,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">
+
+<header class="masthead">
+  <div>
+    <div class="eyebrow">Perfil de diáspora · IBGE, Censo Demográfico 2010</div>
+    <h1>A Emigração Brasileira no Censo 2010</h1>
+  </div>
+  <p class="standfirst">
+    491.645 emigrantes em 193 países, 53,9% mulheres e 60% entre 20 e 34 anos. Foi a primeira vez que um
+    censo brasileiro investigou a emigração — e a contagem ficou seis vezes abaixo da estimativa consular.
+  </p>
+  <div class="controls">
+    <label class="switch"><input type="checkbox" id="tg-comparar" checked> Comparar com estimativas não censitárias</label>
+    <label class="switch"><input type="checkbox" id="tg-labels" checked> Rótulos de dados</label>
+    <button class="btn" id="btn-csv">Baixar tabela de indicadores (CSV)</button>
+  </div>
+</header>
+
+<div class="legend">
+  <span><i class="swatch sw-fb"></i> Censo Demográfico 2010</span>
+  <span><i class="swatch sw-usb"></i> Estimativa consular ou de organismo internacional</span>
+  <span><i class="swatch sw-other"></i> Categorias residuais e segundos destinos</span>
+</div>
+
+<div class="kpis" id="kpis"></div>
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>Quantos foram contados</h2>
+    <span class="sec-note">Ex-moradores de domicílios brasileiros residentes no exterior</span></div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Três medidas da diáspora no mesmo período</h3>
+      <div class="universe">O censo pergunta aos domicílios brasileiros sobre ex-moradores que emigraram. Por construção, não alcança os domicílios em que todos os moradores saíram nem aqueles em que os familiares que ficaram faleceram. A estimativa consular é 6,31 vezes a contagem censitária, e a da ONU, 3,05 vezes.</div>
+      <div class="chart-box"><canvas id="c-medidas"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Composição por sexo</h3>
+      <div class="universe">A maioria feminina foi o achado destacado pelo IBGE na divulgação. O release de 2011 informou 264.743 mulheres, erro de digitação: a Tabela 1.2.1 registra 264.902, valor que fecha o total de 491.645 com os 226.743 homens.</div>
+      <div class="chart-box"><canvas id="c-sexo"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Para onde foram</h2>
+    <span class="sec-note">País de residência declarado pelos domicílios de origem</span></div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Dez principais países de destino</h3>
+      <div class="universe">Os dez maiores destinos reúnem 79,3% dos emigrantes; os seis primeiros, 67,6%. Contagens da Tabela 1.2.1 do IBGE, que registra o Reino Unido (6,6%) onde o release de 2011 citava a Inglaterra (6,2%). A partir do sétimo destino, nenhum país passa de 3,6%. ¹ Outros 183 países e 646 casos sem declaração de destino.</div>
+      <div class="chart-box tall"><canvas id="c-destinos"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Primeiro e segundo destino, por estado de origem</h3>
+      <div class="universe">Os Estados Unidos foram o principal destino em 14 das 27 UFs, entre elas as cinco do gráfico, mas com intensidades muito distintas: 43,2% dos mineiros contra 16,6% dos paranaenses. Nas demais UFs lideram a Espanha (RO, TO, MT), a Itália (CE, RN, AL), Portugal (BA, ES, MS) e os países vizinhos (AC, RR, AP, MA). O segundo destino, indicado ao lado de cada barra cinza, varia conforme a rede migratória de cada origem: Portugal para MG e RJ, Espanha para GO, Japão para SP e PR.</div>
+      <div class="chart-box tall"><canvas id="c-uf-destino"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>De onde saíram</h2>
+    <span class="sec-note">Origem declarada e taxas por mil habitantes</span></div>
+  <div class="grid-3">
+    <div class="card">
+      <h3>Dez maiores estados por volume</h3>
+      <div class="universe">Os dez estados reúnem 81,4% dos emigrantes; São Paulo e Minas Gerais, sozinhos, 38,4%. A região Sudeste responde por 48,9%.</div>
+      <div class="chart-box ten"><canvas id="c-origem"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Dez maiores taxas estaduais</h3>
+      <div class="universe">Emigrantes por mil habitantes. Só cinco estados estão nos dois rankings (GO, ES, PR, MG e SC). São Paulo e Rio de Janeiro, 1º e 5º em volume, ficam fora pela taxa (2,57 e 2,18 por mil).</div>
+      <div class="chart-box ten"><canvas id="c-taxa"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Dez municípios com maior taxa</h3>
+      <div class="universe">Todos no Vale do Rio Doce mineiro, na área de influência de Governador Valadares (28,67 por mil). Oito têm menos de 6 mil habitantes, o que torna as taxas sensíveis a poucas dezenas de casos.</div>
+      <div class="chart-box ten"><canvas id="c-municipios"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>Tabela de indicadores</h2>
+    <span class="sec-note">Todos os valores do painel, com universo, fonte e estatuto</span></div>
+  <div class="table-tools">
+    <select id="f-block"><option value="all">Todos os blocos</option></select>
+    <select id="f-tier">
+      <option value="all">Todos os estatutos</option>
+      <option value="a">Censo 2010</option>
+      <option value="b">Inconsistência ou cálculo derivado</option>
+      <option value="c">Estimativa não censitária</option>
+    </select>
+    <input type="search" id="f-search" placeholder="Filtrar indicadores…" aria-label="Filtrar indicadores">
+    <span id="row-count" style="font-size:12px;color:var(--muted)"></span>
+  </div>
+  <div class="universe-line" id="universe-line"></div>
+  <div class="table-wrap">
+    <table id="tbl">
+      <thead><tr>
+        <th data-key="block">Bloco</th>
+        <th data-key="label">Indicador</th>
+        <th data-key="value">Valor</th>
+        <th data-key="universe">Universo</th>
+        <th data-key="source">Fonte</th>
+        <th data-key="tier">Estatuto</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div class="key">
+    <span><span class="tier a">■</span> Censo Demográfico 2010, resultados do Universo</span>
+    <span><span class="tier b">■</span> Inconsistência interna do release ou cálculo derivado</span>
+    <span><span class="tier c">■</span> Estimativa não censitária de outra instituição</span>
+  </div>
+</section>
+
+
+<section>
+  <div class="sec-head"><span class="sec-num">05</span><h2>Destinos em detalhe</h2>
+    <span class="sec-note">Tabela 1.2.1 completa, por sexo</span></div>
+  <div class="stat-strip" id="x-strip" style="margin-bottom:var(--gap)"></div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Emigrantes por continente de destino</h3>
+      <div class="universe">A Europa concentra mais da metade dos emigrantes; a América do Norte vem em segundo.</div>
+      <div class="chart-box"><canvas id="x-continentes"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Vinte principais países de destino, por sexo</h3>
+      <div class="universe">Contagens de homens e mulheres da Tabela 1.2.1.</div>
+      <div class="chart-box xl"><canvas id="x-top20"></canvas></div>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-top:var(--gap)">
+    <div class="card">
+      <h3>Participação feminina por país de destino</h3>
+      <div class="universe">Países com pelo menos 2.000 emigrantes. A linha tracejada marca 50%; à direita dela, predominam mulheres.</div>
+      <div class="chart-box xl"><canvas id="x-feminizacao"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Todos os destinos</h3>
+      <div class="universe">Clique no cabeçalho para ordenar. "Outros países de…" são as categorias residuais do IBGE; a América Central não é desagregada por país.</div>
+      <div class="table-wrap" style="max-height:560px">
+        <table class="tbl2" id="x-tbl-destinos">
+          <thead><tr>
+            <th class="l sortable" data-k="destino">Destino</th><th class="l sortable" data-k="continente">Continente</th>
+            <th class="sortable" data-k="t" aria-sort="descending">Emigrantes</th><th class="sortable" data-k="share">% do total</th>
+            <th class="sortable" data-k="h">Homens</th><th class="sortable" data-k="m">Mulheres</th>
+            <th class="sortable" data-k="pm">% mulheres</th><th class="sortable" data-k="rs">Razão de sexo</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">06</span><h2>Origens em detalhe</h2>
+    <span class="sec-note">Tabela 1.2.2 e população residente de 2010</span></div>
+  <div class="stat-strip" id="x-regioes" style="margin-bottom:var(--gap)"></div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Emigrantes por UF de residência anterior</h3>
+      <div class="universe">UF do domicílio onde o emigrante morava antes de sair do Brasil.</div>
+      <div class="chart-box xl"><canvas id="x-uf-total"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Emigrantes por 1.000 habitantes, todas as UFs</h3>
+      <div class="universe" id="x-u-taxa">Intensidade relativa à população residente da UF em 2010. A linha tracejada é a média nacional.</div>
+      <div class="chart-box xl"><canvas id="x-uf-taxa"></canvas></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:var(--gap)">
+    <h3>Todas as UFs</h3>
+    <div class="universe">Emigrantes, participação no total, taxa por mil habitantes e composição por sexo.</div>
+    <div class="table-wrap" style="max-height:520px">
+      <table class="tbl2" id="x-tbl-ufs">
+        <thead><tr>
+          <th class="l">UF</th><th class="l">Nome</th><th class="l">Região</th><th>Emigrantes</th><th>% do total</th>
+          <th>Por 1.000 hab.</th><th>Homens</th><th>Mulheres</th><th>% mulheres</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">07</span><h2>De onde saíram e para onde foram</h2>
+    <span class="sec-note">UF de residência anterior × país de destino</span></div>
+  <div class="card">
+    <h3>Matriz de origem e destino</h3>
+    <div class="universe">Linhas: UF de residência anterior. Colunas: os principais países de destino em âmbito nacional. Passe o cursor sobre uma célula para ver os valores.</div>
+    <div class="table-tools">
+      <select id="x-modo" aria-label="Medida">
+        <option value="uf">% dos emigrantes da UF</option>
+        <option value="pais">% dos emigrantes do país</option>
+        <option value="n">Pessoas</option>
+      </select>
+    </div>
+    <div style="overflow-x:auto"><table class="heat" id="x-heat"></table></div>
+  </div>
+  <div class="grid-2" style="margin-top:var(--gap)">
+    <div class="card">
+      <h3>Destinos dos emigrantes de uma UF</h3>
+      <div class="universe">Dez principais destinos, em % dos emigrantes da UF.</div>
+      <div class="table-tools"><select id="x-uf" aria-label="UF"></select></div>
+      <div class="chart-box mid"><canvas id="x-perfil-uf"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Origem dos emigrantes de um país</h3>
+      <div class="universe">Dez principais UFs de origem, em % dos emigrantes no país.</div>
+      <div class="table-tools"><select id="x-pais" aria-label="País"></select></div>
+      <div class="chart-box mid"><canvas id="x-perfil-pais"></canvas></div>
+    </div>
+  </div>
+</section>
+
+
+<footer>
+  <span id="f-source"></span>
+  <span>Contagem censitária com universo restrito por construção; não é comparável a estimativas consulares.</span>
+</footer>
+
+</div>
+
+<script id="payload" type="application/json">{"meta": {"geografia": "Brasil", "fonte": "IBGE, Censo Demográfico 2010, resultados do Universo; release da Agência de Notícias do IBGE de 16 de novembro de 2011; Tabela 1.2.1 dos resultados do Universo; SIDRA Tabelas 3172 (emigrantes) e 202 (população residente)", "referencia": "Censo de 2010; estimativas comparativas de 2010 e 2011"}, "headline": {"total": 491645, "paises": 193, "mulheres": 264902, "homens": 226743, "pctMulheres": 53.88074728716858, "pctHomens": 46.11925271283142, "somaSexo": 491645, "difSexo": 0, "jovens": 60.0, "seisDestinos": 67.2, "seisDestinosRelease": 70.0, "sudeste": 49.0, "razaoMRE": 6.305362609199728, "razaoONU": 3.0509819076772873, "eua": 23.8, "japaoPessoas": 36381.73, "dezDestinos": 79.3}, "medidas": {"labels": ["IBGE, Censo 2010", "ONU, estimativa 2010", "MRE, estimativa 2011"], "valores": [491645, 1500000, 3100000], "tipo": ["censo", "organismo", "consular"]}, "sexo": {"labels": ["Mulheres", "Homens"], "valores": [53.88074728716858, 46.11925271283142], "absolutos": [264902, 226743]}, "destinos": {"labels": ["Estados Unidos", "Portugal", "Espanha", "Japão", "Itália", "Reino Unido", "França", "Alemanha", "Suíça", "Austrália", "Demais países¹"], "valores": [23.8, 13.4, 9.4, 7.4, 7.0, 6.6, 3.6, 3.4, 2.5, 2.2, 20.7], "absolutos": [117104, 65969, 46330, 36202, 34652, 32270, 17743, 16637, 12120, 10836, 101782]}, "ufDestino": {"labels": ["Minas Gerais", "Rio de Janeiro", "Goiás", "São Paulo", "Paraná"], "eua": [43.2, 30.6, 22.6, 21.0, 16.6], "segundo": [20.9, 9.1, 19.9, 20.1, 15.3], "segundoNome": ["Portugal", "Portugal", "Espanha", "Japão", "Japão"]}, "taxaUF": {"labels": ["Goiás", "Rondônia", "Espírito Santo", "Paraná", "Minas Gerais", "Amapá", "Mato Grosso do Sul", "Tocantins", "Distrito Federal", "Santa Catarina"], "valores": [5.92, 4.98, 4.71, 4.39, 4.22, 3.45, 3.26, 3.02, 2.89, 2.8]}, "municipios": {"labels": ["Sobrália", "São Geraldo da Piedade", "Fernandes Tourinho", "Sardoá", "Gonzaga", "Nova Belém", "Santa Efigênia de Minas", "Goiabeira", "Conselheiro Pena", "Engenheiro Caldas"], "valores": [88.85, 67.67, 64.69, 57.38, 57.08, 53.86, 52.61, 52.41, 51.21, 46.3], "emigrantes": [518, 297, 196, 321, 338, 201, 242, 160, 1139, 476], "populacao": [5830, 4389, 3030, 5594, 5921, 3732, 4600, 3053, 22242, 10280]}, "capitais": {"labels": ["Rio Branco (AC)", "Macapá (AP)", "Boa Vista (RR)", "Brasília (DF)"], "valores": [12.82, 4.3, 3.42, 2.89], "posicao": [42, 37, 38, 41]}, "origemUF": {"labels": ["São Paulo", "Minas Gerais", "Paraná", "Goiás", "Rio de Janeiro", "Bahia", "Rio Grande do Sul", "Santa Catarina", "Espírito Santo", "Pernambuco"], "valores": [106099, 82749, 45863, 35572, 34902, 26047, 20983, 17502, 16548, 13898], "pct": [21.6, 16.8, 9.3, 7.2, 7.1, 5.3, 4.3, 3.6, 3.4, 2.8]}, "indicadores": [{"block": "Dimensão", "label": "Emigrantes brasileiros recenseados", "value": 491645.0, "display": "491.645", "universe": "Ex-moradores de domicílios brasileiros residentes no exterior na data do censo; exclui domicílios em que todos emigraram", "source": "IBGE, Censo Demográfico 2010, resultados do Universo", "tier": "a"}, {"block": "Dimensão", "label": "Países de residência", "value": 193.0, "display": "193 países", "universe": "Distribuição declarada", "source": "IBGE, Censo Demográfico 2010, resultados do Universo", "tier": "a"}, {"block": "Dimensão", "label": "Estimativa da ONU para 2010", "value": 1500000.0, "display": "≈ 1.500.000", "universe": "Estoque de emigrantes brasileiros; universo e método distintos do censitário", "source": "Organização das Nações Unidas", "tier": "c"}, {"block": "Dimensão", "label": "Estimativa do MRE para 2011", "value": 3100000.0, "display": "≈ 3.100.000", "universe": "Estimativa consular; universo e método distintos do censitário", "source": "Ministério das Relações Exteriores", "tier": "c"}, {"block": "Dimensão", "label": "Razão MRE sobre censo", "value": 6.305362609199728, "display": "6,31×", "universe": "3,1 milhões sobre 491.645; as duas medidas não formam série", "source": "MRE; IBGE", "tier": "c"}, {"block": "Dimensão", "label": "Razão ONU sobre censo", "value": 3.0509819076772873, "display": "3,05×", "universe": "1,5 milhão sobre 491.645", "source": "ONU; IBGE", "tier": "c"}, {"block": "Composição", "label": "Mulheres", "value": 264902.0, "display": "264.902 (53,9%)", "universe": "Ex-moradores de domicílios brasileiros residentes no exterior na data do censo; exclui domicílios em que todos emigraram", "source": "IBGE, Censo Demográfico 2010, resultados do Universo, Tabela 1.2.1", "tier": "a"}, {"block": "Composição", "label": "Homens", "value": 226743.0, "display": "226.743 (46,1%)", "universe": "Ex-moradores de domicílios brasileiros residentes no exterior na data do censo; exclui domicílios em que todos emigraram", "source": "IBGE, Censo Demográfico 2010, resultados do Universo", "tier": "a"}, {"block": "Composição", "label": "Mulheres segundo o release de 2011", "value": 264743.0, "display": "264.743 (53,8%)", "universe": "Erro de digitação no release: a Tabela 1.2.1 registra 264.902, valor que fecha o total de 491.645 com os 226.743 homens", "source": "IBGE, Censo Demográfico 2010, resultados do Universo", "tier": "b"}, {"block": "Composição", "label": "De 20 a 34 anos", "value": 60.0, "display": "60%", "universe": "Concentração nas idades de maior propensão migratória", "source": "IBGE, Censo Demográfico 2010, resultados do Universo", "tier": "a"}, {"block": "Destinos", "label": "Estados Unidos", "value": 23.82, "display": "117.104 (23,8%)", "universe": "Principal destino em 14 das 27 UFs; nas demais lideram Espanha, Itália, Portugal ou países vizinhos", "source": "IBGE, Censo Demográfico 2010, resultados do Universo, Tabela 1.2.1", "tier": "a"}, {"block": "Destinos", "label": "Portugal", "value": 13.42, "display": "65.969 (13,4%)", "universe": "Posição 2 entre os países de destino", "source": "IBGE, Censo Demográfico 2010, resultados do Universo, Tabela 1.2.1", "tier": "a"}, {"block": "Destinos", "label": "Espanha", "value": 9.42, "display": "46.330 (9,4%)", "universe": "Posição 3 entre os países de destino", "source": "IBGE, Censo Demográfico 2010, resultados do Universo, Tabela 1.2.1", "tier": "a"}, {"block": "Destinos", "label": "Japão", "value": 7.36, "display": "36.202 (7,4%)", "universe": "O release de 2011 informa 7,4%; a tabela registra 7,36%", "source": "IBGE, Censo Demográfico 2010, resultados do Universo, Tabela 1.2.1", "tier": "a"}, {"block": "Destinos", "label": "Itália", "value": 7.05, "display": "34.652 (7,0%)", "universe": "Posição 5 entre os países de destino", "source": "IBGE, Censo Demográfico 2010, resultados do Universo, Tabela 1.2.1", "tier": "a"}, {"block": "Destinos", "label": "Reino Unido", "value": 6.56, "display": "32.270 (6,6%)", "universe": "O release de 2011 informa 6,2% para a \"Inglaterra\"; a tabela publicada registra o Reino Unido", "source": "IBGE, Censo Demográfico 2010, resultados do Universo, Tabela 1.2.1", "tier": "a"}, {"block": "Destinos", "label": "França", "value": 3.61, "display": "17.743 (3,6%)", "universe": "Posição 7 entre os países de destino", "source": "IBGE, Censo Demográfico 2010, resultados do Universo, Tabela 1.2.1", "tier": "a"}, {"block": "Destinos", "label": "Alemanha", "value": 3.38, "display": "16.637 (3,4%)", "universe": "Posição 8 entre os países de destino", "source": "IBGE, Censo Demográfico 2010, resultados do Universo, Tabela 1.2.1", "tier": "a"}, {"block": "Destinos", "label": "Suíça", "value": 2.47, "display": "12.120 (2,5%)", "universe": "Posição 9 entre os países de destino", "source": "IBGE, Censo Demográfico 2010, resultados do Universo, Tabela 1.2.1", "tier": "a"}, {"block": "Destinos", "label": "Austrália", "value": 2.2, "display": "10.836 (2,2%)", "universe": "Posição 10 entre os países de destino", "source": "IBGE, Censo Demográfico 2010, resultados do Universo, Tabela 1.2.1", "tier": "a"}, {"block": "Destinos", "label": "Soma dos seis principais destinos", "value": 67.6, "display": "332.527 (67,6%)", "universe": "O release afirma 70,0%; a soma dos seis percentuais do release dá 67,2%, e a tabela, 67,6%", "source": "IBGE, Censo Demográfico 2010, resultados do Universo, Tabela 1.2.1", "tier": "b"}, {"block": "Destinos", "label": "Soma dos dez principais destinos", "value": 79.3, "display": "389.863 (79,3%)", "universe": "Calculado a partir das contagens da Tabela 1.2.1", "source": "Cálculo próprio sobre a Tabela 1.2.1", "tier": "b"}, {"block": "Destinos", "label": "Demais 183 países e sem declaração", "value": 20.7, "display": "101.782 (20,7%)", "universe": "Inclui 646 emigrantes sem país de destino declarado", "source": "Cálculo próprio sobre a Tabela 1.2.1", "tier": "b"}, {"block": "Origem", "label": "Região Sudeste", "value": 49.0, "display": "49%", "universe": "Origem declarada dos emigrantes", "source": "IBGE, Censo Demográfico 2010, resultados do Universo", "tier": "a"}, {"block": "Origem", "label": "São Paulo — volume", "value": 106099, "display": "106.099 (21,6%)", "universe": "1º estado de origem por número de emigrantes", "source": "IBGE, Censo Demográfico 2010, SIDRA Tabela 3172", "tier": "a"}, {"block": "Origem", "label": "Minas Gerais — volume", "value": 82749, "display": "82.749 (16,8%)", "universe": "2º estado de origem por número de emigrantes", "source": "IBGE, Censo Demográfico 2010, SIDRA Tabela 3172", "tier": "a"}, {"block": "Origem", "label": "Paraná — volume", "value": 45863, "display": "45.863 (9,3%)", "universe": "3º estado de origem por número de emigrantes", "source": "IBGE, Censo Demográfico 2010, SIDRA Tabela 3172", "tier": "a"}, {"block": "Origem", "label": "Goiás — volume", "value": 35572, "display": "35.572 (7,2%)", "universe": "4º estado de origem por número de emigrantes", "source": "IBGE, Censo Demográfico 2010, SIDRA Tabela 3172", "tier": "a"}, {"block": "Origem", "label": "Rio de Janeiro — volume", "value": 34902, "display": "34.902 (7,1%)", "universe": "5º estado de origem por número de emigrantes", "source": "IBGE, Censo Demográfico 2010, SIDRA Tabela 3172", "tier": "a"}, {"block": "Origem", "label": "Bahia — volume", "value": 26047, "display": "26.047 (5,3%)", "universe": "6º estado de origem por número de emigrantes", "source": "IBGE, Censo Demográfico 2010, SIDRA Tabela 3172", "tier": "a"}, {"block": "Origem", "label": "Rio Grande do Sul — volume", "value": 20983, "display": "20.983 (4,3%)", "universe": "7º estado de origem por número de emigrantes", "source": "IBGE, Censo Demográfico 2010, SIDRA Tabela 3172", "tier": "a"}, {"block": "Origem", "label": "Santa Catarina — volume", "value": 17502, "display": "17.502 (3,6%)", "universe": "8º estado de origem por número de emigrantes", "source": "IBGE, Censo Demográfico 2010, SIDRA Tabela 3172", "tier": "a"}, {"block": "Origem", "label": "Espírito Santo — volume", "value": 16548, "display": "16.548 (3,4%)", "universe": "9º estado de origem por número de emigrantes", "source": "IBGE, Censo Demográfico 2010, SIDRA Tabela 3172", "tier": "a"}, {"block": "Origem", "label": "Pernambuco — volume", "value": 13898, "display": "13.898 (2,8%)", "universe": "10º estado de origem por número de emigrantes", "source": "IBGE, Censo Demográfico 2010, SIDRA Tabela 3172", "tier": "a"}, {"block": "Origem", "label": "Dez maiores estados de origem", "value": 81.4, "display": "400.163 (81,4%)", "universe": "Soma dos dez primeiros por volume", "source": "Cálculo próprio sobre a SIDRA Tabela 3172", "tier": "b"}, {"block": "Origem", "label": "Goiás — taxa", "value": 5.92, "display": "5,92 por mil", "universe": "1ª maior taxa estadual; emigrantes por mil habitantes", "source": "IBGE, Censo Demográfico 2010, SIDRA Tabelas 3172 e 202", "tier": "a"}, {"block": "Origem", "label": "Rondônia — taxa", "value": 4.98, "display": "4,98 por mil", "universe": "2ª maior taxa estadual; emigrantes por mil habitantes", "source": "IBGE, Censo Demográfico 2010, SIDRA Tabelas 3172 e 202", "tier": "a"}, {"block": "Origem", "label": "Espírito Santo — taxa", "value": 4.71, "display": "4,71 por mil", "universe": "3ª maior taxa estadual; emigrantes por mil habitantes", "source": "IBGE, Censo Demográfico 2010, SIDRA Tabelas 3172 e 202", "tier": "a"}, {"block": "Origem", "label": "Paraná — taxa", "value": 4.39, "display": "4,39 por mil", "universe": "4ª maior taxa estadual; emigrantes por mil habitantes", "source": "IBGE, Censo Demográfico 2010, SIDRA Tabelas 3172 e 202", "tier": "a"}, {"block": "Origem", "label": "Minas Gerais — taxa", "value": 4.22, "display": "4,22 por mil", "universe": "5ª maior taxa estadual; emigrantes por mil habitantes", "source": "Cálculo próprio sobre as SIDRA Tabelas 3172 e 202", "tier": "b"}, {"block": "Origem", "label": "Amapá — taxa", "value": 3.45, "display": "3,45 por mil", "universe": "6ª maior taxa estadual; emigrantes por mil habitantes", "source": "Cálculo próprio sobre as SIDRA Tabelas 3172 e 202", "tier": "b"}, {"block": "Origem", "label": "Mato Grosso do Sul — taxa", "value": 3.26, "display": "3,26 por mil", "universe": "7ª maior taxa estadual; emigrantes por mil habitantes", "source": "Cálculo próprio sobre as SIDRA Tabelas 3172 e 202", "tier": "b"}, {"block": "Origem", "label": "Tocantins — taxa", "value": 3.02, "display": "3,02 por mil", "universe": "8ª maior taxa estadual; emigrantes por mil habitantes", "source": "Cálculo próprio sobre as SIDRA Tabelas 3172 e 202", "tier": "b"}, {"block": "Origem", "label": "Distrito Federal — taxa", "value": 2.89, "display": "2,89 por mil", "universe": "9ª maior taxa estadual; emigrantes por mil habitantes", "source": "Cálculo próprio sobre as SIDRA Tabelas 3172 e 202", "tier": "b"}, {"block": "Origem", "label": "Santa Catarina — taxa", "value": 2.8, "display": "2,80 por mil", "universe": "10ª maior taxa estadual; emigrantes por mil habitantes", "source": "Cálculo próprio sobre as SIDRA Tabelas 3172 e 202", "tier": "b"}, {"block": "Origem", "label": "Sobrália (MG)", "value": 88.85, "display": "88,85 por mil", "universe": "1ª maior taxa municipal; 518 emigrantes para 5.830 habitantes", "source": "IBGE, Censo Demográfico 2010, SIDRA Tabelas 3172 e 202", "tier": "a"}, {"block": "Origem", "label": "São Geraldo da Piedade (MG)", "value": 67.67, "display": "67,67 por mil", "universe": "2ª maior taxa municipal; 297 emigrantes para 4.389 habitantes", "source": "IBGE, Censo Demográfico 2010, SIDRA Tabelas 3172 e 202", "tier": "a"}, {"block": "Origem", "label": "Fernandes Tourinho (MG)", "value": 64.69, "display": "64,69 por mil", "universe": "3ª maior taxa municipal; 196 emigrantes para 3.030 habitantes", "source": "IBGE, Censo Demográfico 2010, SIDRA Tabelas 3172 e 202", "tier": "a"}, {"block": "Origem", "label": "Sardoá (MG)", "value": 57.38, "display": "57,38 por mil", "universe": "4ª maior taxa municipal; 321 emigrantes para 5.594 habitantes", "source": "Cálculo próprio sobre as SIDRA Tabelas 3172 e 202", "tier": "b"}, {"block": "Origem", "label": "Gonzaga (MG)", "value": 57.08, "display": "57,08 por mil", "universe": "5ª maior taxa municipal; 338 emigrantes para 5.921 habitantes", "source": "Cálculo próprio sobre as SIDRA Tabelas 3172 e 202", "tier": "b"}, {"block": "Origem", "label": "Nova Belém (MG)", "value": 53.86, "display": "53,86 por mil", "universe": "6ª maior taxa municipal; 201 emigrantes para 3.732 habitantes", "source": "Cálculo próprio sobre as SIDRA Tabelas 3172 e 202", "tier": "b"}, {"block": "Origem", "label": "Santa Efigênia de Minas (MG)", "value": 52.61, "display": "52,61 por mil", "universe": "7ª maior taxa municipal; 242 emigrantes para 4.600 habitantes", "source": "Cálculo próprio sobre as SIDRA Tabelas 3172 e 202", "tier": "b"}, {"block": "Origem", "label": "Goiabeira (MG)", "value": 52.41, "display": "52,41 por mil", "universe": "8ª maior taxa municipal; 160 emigrantes para 3.053 habitantes", "source": "Cálculo próprio sobre as SIDRA Tabelas 3172 e 202", "tier": "b"}, {"block": "Origem", "label": "Conselheiro Pena (MG)", "value": 51.21, "display": "51,21 por mil", "universe": "9ª maior taxa municipal; 1.139 emigrantes para 22.242 habitantes", "source": "Cálculo próprio sobre as SIDRA Tabelas 3172 e 202", "tier": "b"}, {"block": "Origem", "label": "Engenheiro Caldas (MG)", "value": 46.3, "display": "46,30 por mil", "universe": "10ª maior taxa municipal; 476 emigrantes para 10.280 habitantes", "source": "Cálculo próprio sobre as SIDRA Tabelas 3172 e 202", "tier": "b"}, {"block": "Origem", "label": "Rio Branco (AC), maior taxa entre capitais", "value": 12.82, "display": "12,82 por mil", "universe": "Valor do release. Pela SIDRA, Rio Branco tem 692 emigrantes e 336.038 habitantes, ou 2,06 por mil; o valor publicado não se sustenta", "source": "IBGE, Censo Demográfico 2010, resultados do Universo", "tier": "b"}, {"block": "Origem", "label": "Brasília (DF)", "value": 2.89, "display": "2,89 por mil", "universe": "Menor taxa entre as capitais citadas", "source": "IBGE, Censo Demográfico 2010, resultados do Universo", "tier": "a"}, {"block": "Destino por origem", "label": "Minas Gerais para os Estados Unidos", "value": 43.2, "display": "43,2%", "universe": "Maior concentração estadual em um único destino; Portugal é o segundo, com 20,9%", "source": "IBGE, Censo Demográfico 2010, resultados do Universo", "tier": "a"}, {"block": "Destino por origem", "label": "Rio de Janeiro para os Estados Unidos", "value": 30.6, "display": "30,6%", "universe": "Portugal é o segundo destino, com 9,1%", "source": "IBGE, Censo Demográfico 2010, resultados do Universo", "tier": "a"}, {"block": "Destino por origem", "label": "Goiás para os Estados Unidos", "value": 22.6, "display": "22,6%", "universe": "Espanha é o segundo destino, com 19,9%; diferença de apenas 2,7 pontos", "source": "IBGE, Censo Demográfico 2010, resultados do Universo", "tier": "a"}, {"block": "Destino por origem", "label": "São Paulo para os Estados Unidos", "value": 21.0, "display": "21,0%", "universe": "O release de 2011 informa 20,1%, o mesmo valor atribuído ao Japão; pela SIDRA por UF são 22.327 de 106.099 emigrantes. O Japão é o segundo destino, com 20,1%", "source": "Cálculo próprio sobre a SIDRA Tabela 3172 (UF × destino); release do IBGE", "tier": "b"}, {"block": "Destino por origem", "label": "Paraná para os Estados Unidos", "value": 16.6, "display": "16,6%", "universe": "Japão é o segundo destino, com 15,3%", "source": "IBGE, Censo Demográfico 2010, resultados do Universo", "tier": "a"}, {"block": "Método", "label": "Primeira investigação censitária da emigração", "value": 2010.0, "display": "Censo 2010", "universe": "Permite identificar origem, destino e perfil por sexo e idade", "source": "IBGE, Censo Demográfico 2010, resultados do Universo", "tier": "a"}, {"block": "Método", "label": "Domicílios recenseados", "value": 57324167.0, "display": "57.324.167", "universe": "Universo do Censo Demográfico 2010", "source": "IBGE, Censo Demográfico 2010, resultados do Universo", "tier": "a"}, {"block": "Método", "label": "Exclusão por construção", "value": 0.0, "display": "Dois casos", "universe": "Domicílios em que todos os moradores emigraram e aqueles em que os familiares que ficaram no Brasil faleceram", "source": "IBGE, Censo Demográfico 2010, resultados do Universo", "tier": "a"}, {"block": "Método", "label": "Crítica do MRE ao método censitário", "value": 0.0, "display": "Subestimação", "universe": "O Itamaraty sustenta que a pergunta censitária subestima a diáspora e cita o caso do Japão", "source": "MRE, Diplomacia Consular", "tier": "c"}], "tierNote": {"a": "Censo Demográfico 2010 do IBGE, resultados do Universo. Contagem censitária com universo restrito por construção.", "b": "Inconsistência interna do release ou cálculo derivado dos percentuais publicados.", "c": "Estimativa não censitária de outra instituição, com universo e método distintos."}}</script>
+<script>
+
+(function(){
+"use strict";
+
+const DATA = JSON.parse(document.getElementById("payload").textContent);
+const C = { fb:"#1B7A6B", usb:"#C0802A", other:"#7D8F97", ink:"#12262B", line:"#DBE2DE", muted:"#6E838A", flag:"#A8452F" };
+const STATE = { comparar:true, labels:true, block:"all", tier:"all", query:"", sort:{ key:null, dir:1 } };
+
+const nf  = new Intl.NumberFormat("pt-BR");
+const nf1 = new Intl.NumberFormat("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const num = v => nf.format(Math.round(v));
+const nf2 = new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct = v => (v==null || !isFinite(v)) ? "–" : nf1.format(v) + "%";
+const H = DATA.headline;
+
+function renderKPIs(){
+  const cards = [
+    { l:"Emigrantes recenseados", v:num(H.total), s:"Em 193 países, Censo 2010", cls:"accent" },
+    { l:"Mulheres", v:pct(H.pctMulheres), s:num(H.mulheres)+" pessoas", cls:"accent" },
+    { l:"De 20 a 34 anos", v:"60%", s:"Concentração nas idades ativas", cls:"accent" },
+    { l:"Estados Unidos", v:pct(H.eua), s:"Principal destino em 14 das 27 UFs", cls:"accent" },
+    { l:"Estimativa do MRE, 2011", v:"3,1 mi", s:"6,31× a contagem censitária", cls:"model" },
+    { l:"Origem no Sudeste", v:"49%", s:"São Paulo 21,6% · Minas Gerais 16,8%", cls:"accent" }
+  ];
+  document.getElementById("kpis").innerHTML = cards.map(c=>`
+    <div class="kpi ${c.cls}">
+      <div class="k-label">${c.l}</div><div class="k-value">${c.v}</div><div class="k-sub">${c.s}</div>
+    </div>`).join("");
+}
+
+
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+Chart.defaults.font.size = 11.5;
+Chart.defaults.color = C.muted;
+Chart.defaults.animation = false;
+Chart.defaults.maintainAspectRatio = false;
+const charts = {};
+
+const dataLabels = {
+  id:"dataLabels",
+  afterDatasetsDraw(chart){
+    if(!STATE.labels || chart.$nolabels) return;
+    if(chart.config.type === "bubble" || chart.config.type === "doughnut") return;
+    const ctx = chart.ctx, horiz = chart.options.indexAxis === "y";
+    ctx.save();
+    ctx.font = "600 10.5px " + Chart.defaults.font.family;
+    ctx.fillStyle = "#3C575E";
+    chart.data.datasets.forEach((ds,di)=>{
+      const meta = chart.getDatasetMeta(di);
+      if(meta.hidden) return;
+      meta.data.forEach((el,i)=>{
+        const v = ds.data[i];
+        if(v==null || !isFinite(v)) return;
+        const t = chart.$labelFmt ? chart.$labelFmt(v, di, i) : (chart.$fmt || pct)(v);
+        if(horiz){ ctx.textAlign="left"; ctx.textBaseline="middle"; ctx.fillText(t, el.x+6, el.y); }
+        else {
+          const a = chart.chartArea;
+          ctx.textAlign = (el.x - a.left < 26) ? "left" : (a.right - el.x < 26) ? "right" : "center";
+          ctx.textBaseline = "bottom";
+          ctx.fillText(t, el.x, el.y-6);
+        }
+      });
+    });
+    ctx.restore();
+  }
+};
+
+function barChart(id, labels, datasets, opt){
+  opt = opt || {};
+  const fmt = opt.fmt || pct;
+  const horiz = !!opt.horizontal;
+  const scaleVal = { beginAtZero:!opt.log, type: opt.log ? "logarithmic" : "linear",
+    grid:{ color:C.line, drawTicks:false }, border:{display:false},
+    ticks:{ callback:v=>(opt.axisFmt||fmt)(v) }, grace: opt.log ? undefined : "14%" };
+  if (opt.log){ scaleVal.min = 10; scaleVal.max = 20000; }
+  const scaleCat = { grid:{ display:false }, border:{ color:C.line },
+    ticks:{ autoSkip:false, maxRotation:(opt.rotate||0), minRotation:(opt.rotate||0),
+      callback:function(v){ const l=this.getLabelForValue(v); return (typeof l==="string" && l.length>30)? l.slice(0,29)+"…" : l; } } };
+  if (charts[id]) charts[id].destroy();
+  const ch = new Chart(document.getElementById(id), {
+    type:"bar", data:{ labels, datasets },
+    options:{ indexAxis: horiz ? "y" : "x", layout:{ padding:{ top:6, right: horiz?58:6 } },
+      plugins:{ legend:{ display:!!opt.legend, position:"bottom",
+          labels:{ boxWidth:9, boxHeight:9, padding:11, usePointStyle:true, pointStyle:"rectRounded" } },
+        tooltip:{ backgroundColor:C.ink, padding:10, cornerRadius:3, boxWidth:9, boxHeight:9,
+          callbacks:{ label: ctx => " " + ctx.dataset.label + ": " + fmt(horiz?ctx.parsed.x:ctx.parsed.y) } } },
+      scales: horiz ? { x:scaleVal, y:scaleCat } : { x:scaleCat, y:scaleVal } },
+    plugins:[dataLabels]
+  });
+  ch.$fmt = fmt; ch.update();
+  charts[id] = ch;
+  return ch;
+}
+
+function buildMedidas(){
+  const m = DATA.medidas;
+  const cor = { censo:C.fb, organismo:C.other, consular:C.usb };
+  const vis = STATE.comparar ? [0,1,2] : [0];
+  barChart("c-medidas", vis.map(i=>m.labels[i]), [
+    { label:"Pessoas", data:vis.map(i=>m.valores[i]),
+      backgroundColor:vis.map(i=>cor[m.tipo[i]]),
+      borderWidth:0, borderRadius:2, barPercentage:.72, categoryPercentage:.8 }
+  ], { fmt:num, horizontal:true });
+}
+
+function buildSexo(){
+  const x = DATA.sexo;
+  barChart("c-sexo", x.labels, [
+    { label:"% do total", data:x.valores, backgroundColor:[C.fb, C.other],
+      borderWidth:0, borderRadius:2, barPercentage:.6, categoryPercentage:.78 }
+  ]);
+  const ch = charts["c-sexo"];
+  ch.options.scales.y.min = 0; ch.options.scales.y.max = 60;
+  ch.$media = 50;
+  ch.update();
+}
+
+/* linha de paridade nos gráficos verticais */
+Chart.register({
+  id:"paridade50",
+  afterDraw(ch){
+    if (typeof ch.$media !== "number") return;
+    const y = ch.scales.y.getPixelForValue(ch.$media), a = ch.chartArea, ctx = ch.ctx;
+    ctx.save(); ctx.strokeStyle = C.usb; ctx.setLineDash([4,3]); ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(a.left,y); ctx.lineTo(a.right,y); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle = C.usb;
+    ctx.font = "600 10px " + Chart.defaults.font.family; ctx.textAlign = "right";
+    ctx.fillText("paridade", a.right-4, y-5); ctx.restore();
+  }
+});
+
+function buildDestinos(){
+  const d = DATA.destinos;
+  const ch = barChart("c-destinos", d.labels, [
+    { label:"% dos emigrantes", data:d.valores,
+      backgroundColor:d.labels.map(l=> l.indexOf("Demais")===0 ? "#C4CFD2" : C.fb),
+      borderWidth:0, borderRadius:2, barPercentage:.82, categoryPercentage:.88 }
+  ], { horizontal:true });
+  ch.options.plugins.tooltip.callbacks.label = ctx =>
+    " " + pct(ctx.parsed.x) + " · " + num(d.absolutos[ctx.dataIndex]) + " pessoas";
+  ch.update();
+}
+
+function buildUfDestino(){
+  const u = DATA.ufDestino;
+  barChart("c-uf-destino", u.labels, [
+    { label:"Estados Unidos", data:u.eua, backgroundColor:C.fb,
+      borderWidth:0, borderRadius:2, barPercentage:.86, categoryPercentage:.7 },
+    { label:"Segundo destino", data:u.segundo, backgroundColor:C.other,
+      borderWidth:0, borderRadius:2, barPercentage:.86, categoryPercentage:.7 }
+  ], { horizontal:true, legend:true });
+  const ch = charts["c-uf-destino"];
+  ch.options.plugins.tooltip.callbacks.label = ctx =>
+    " " + (ctx.datasetIndex === 0 ? "Estados Unidos" : u.segundoNome[ctx.dataIndex])
+    + ": " + pct(ctx.parsed.x);
+  ch.$labelFmt = (v, di, i) => di === 0 ? pct(v) : u.segundoNome[i] + " · " + pct(v);
+  ch.options.layout.padding.right = 112;
+  ch.update();
+}
+
+function buildOrigem(){
+  const o = DATA.origemUF;
+  barChart("c-origem", o.labels, [
+    { label:"Emigrantes", data:o.valores, backgroundColor:C.fb,
+      borderWidth:0, borderRadius:2, barPercentage:.62, categoryPercentage:.8 }
+  ], { fmt:num, horizontal:true });
+  const ch = charts["c-origem"];
+  ch.options.plugins.tooltip.callbacks.label = ctx => " " + num(ctx.parsed.x) + " emigrantes · " + pct(o.pct[ctx.dataIndex]) + " do total";
+  ch.update();
+}
+
+function buildTaxa(){
+  const t = DATA.taxaUF;
+  barChart("c-taxa", t.labels, [
+    { label:"Por mil habitantes", data:t.valores, backgroundColor:C.fb,
+      borderWidth:0, borderRadius:2, barPercentage:.8, categoryPercentage:.86 }
+  ], { fmt:v=>nf2.format(v), horizontal:true });
+}
+
+function buildMunicipios(){
+  const m = DATA.municipios;
+  barChart("c-municipios", m.labels, [
+    { label:"Por mil habitantes", data:m.valores, backgroundColor:C.usb,
+      borderWidth:0, borderRadius:2, barPercentage:.78, categoryPercentage:.86 }
+  ], { fmt:v=>nf2.format(v), horizontal:true });
+  const ch = charts["c-municipios"];
+  ch.options.plugins.tooltip.callbacks.label = ctx => " " + nf2.format(ctx.parsed.x) + " por mil · "
+    + num(m.emigrantes[ctx.dataIndex]) + " emigrantes / " + num(m.populacao[ctx.dataIndex]) + " hab.";
+  ch.update();
+}
+
+function buildAll(){
+  buildMedidas(); buildSexo(); buildDestinos(); buildUfDestino();
+  buildOrigem(); buildTaxa(); buildMunicipios();
+}
+
+/* ---------- tabela ---------- */
+const TIER_LABEL = { a:"Censo 2010", b:"Inconsistência ou cálculo derivado", c:"Estimativa não censitária" };
+const ALL_ROWS = DATA.indicadores;
+
+function renderTable(){
+  let rows = ALL_ROWS.filter(r =>
+    (STATE.block === "all" || r.block === STATE.block) &&
+    (STATE.tier === "all" || r.tier === STATE.tier) &&
+    (!STATE.query || (r.label+" "+r.block+" "+r.source).toLowerCase().includes(STATE.query)));
+  if (STATE.sort.key){
+    const k = STATE.sort.key, d = STATE.sort.dir;
+    rows = rows.slice().sort((a,b)=>{
+      const x=a[k], y=b[k];
+      if (typeof x === "string") return d * x.localeCompare(y,"pt-BR");
+      return d * ((x??-1) - (y??-1));
+    });
+  }
+  document.getElementById("tbody").innerHTML = rows.map(r=>`<tr>
+    <td>${r.block}</td><td>${r.label}</td><td>${r.display}</td>
+    <td style="color:var(--muted);font-size:11.5px">${r.universe}</td>
+    <td style="color:var(--muted);font-size:11.5px">${r.source}</td>
+    <td><span class="tier ${r.tier}">■</span> ${TIER_LABEL[r.tier]}</td></tr>`).join("");
+  document.getElementById("row-count").textContent = rows.length + " de " + ALL_ROWS.length + " indicadores";
+  document.getElementById("universe-line").textContent = STATE.tier === "all"
+    ? "Os universos diferem por indicador; a coluna Universo declara o de cada linha."
+    : TIER_LABEL[STATE.tier] + " — " + DATA.tierNote[STATE.tier];
+}
+
+function initTableControls(){
+  const sel = document.getElementById("f-block");
+  [...new Set(ALL_ROWS.map(r=>r.block))].forEach(b=>{
+    const o=document.createElement("option"); o.value=b; o.textContent=b; sel.appendChild(o);
+  });
+  sel.addEventListener("change", e=>{ STATE.block = e.target.value; renderTable(); });
+  document.getElementById("f-tier").addEventListener("change", e=>{ STATE.tier = e.target.value; renderTable(); });
+  document.getElementById("f-search").addEventListener("input", e=>{ STATE.query = e.target.value.trim().toLowerCase(); renderTable(); });
+  document.querySelectorAll("#tbl thead th").forEach(th=>{
+    th.addEventListener("click", ()=>{
+      const k = th.dataset.key;
+      STATE.sort.dir = (STATE.sort.key === k) ? -STATE.sort.dir : 1;
+      STATE.sort.key = k;
+      document.querySelectorAll("#tbl thead th").forEach(x=>x.removeAttribute("aria-sort"));
+      th.setAttribute("aria-sort", STATE.sort.dir === 1 ? "ascending" : "descending");
+      renderTable();
+    });
+  });
+  document.getElementById("btn-csv").addEventListener("click", exportCSV);
+}
+
+function exportCSV(){
+  const head = ["Bloco","Indicador","Valor","Universo","Fonte","Estatuto"];
+  const esc = v => /[",\n;]/.test(String(v)) ? '"'+String(v).replace(/"/g,'""')+'"' : v;
+  const lines = [head.join(";")].concat(ALL_ROWS.map(r =>
+    [r.block, r.label, r.display, r.universe, r.source, TIER_LABEL[r.tier]].map(esc).join(";")));
+  lines.push("");
+  lines.push(esc("Fonte: " + DATA.meta.fonte));
+  lines.push(esc("Geografia: " + DATA.meta.geografia + " · Referência: " + DATA.meta.referencia));
+  Object.keys(DATA.tierNote).forEach(k => lines.push(esc(TIER_LABEL[k] + ": " + DATA.tierNote[k])));
+  const blob = new Blob(["\uFEFF"+lines.join("\n")], { type:"text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "emigracao_censo_2010_indicadores.csv";
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+document.getElementById("tg-comparar").addEventListener("change", e=>{ STATE.comparar = e.target.checked; buildMedidas(); });
+document.getElementById("tg-labels").addEventListener("change", e=>{
+  STATE.labels = e.target.checked;
+  Object.values(charts).forEach(c=>c.update());
+});
+
+document.getElementById("f-source").textContent =
+  "Fonte: " + DATA.meta.fonte + " · Geografia: " + DATA.meta.geografia + " · Referência: " + DATA.meta.referencia;
+
+renderKPIs(); initTableControls(); renderTable(); buildAll();
+})();
+
+</script>
+<script id="payload2" type="application/json">{"destinos": [["Total", "Total", "—", 226743, 264902], ["África", "Continente", "África", 5849, 2437], ["África do Sul", "País", "África", 1617, 862], ["Angola", "País", "África", 2950, 746], ["Outros países da África", "Outros países", "África", 1282, 829], ["América Central", "Continente", "América Central", 2098, 1101], ["América do Norte", "Continente", "América do Norte", 64004, 65936], ["Canadá", "País", "América do Norte", 5061, 5389], ["Estados Unidos", "País", "América do Norte", 57857, 59247], ["México", "País", "América do Norte", 1086, 1300], ["América do Sul", "Continente", "América do Sul", 20820, 18070], ["Argentina", "País", "América do Sul", 3875, 4756], ["Bolívia", "País", "América do Sul", 4434, 3485], ["Chile", "País", "América do Sul", 1165, 1368], ["Guiana Francesa", "País", "América do Sul", 2156, 1666], ["Paraguai", "País", "América do Sul", 2863, 2063], ["Suriname", "País", "América do Sul", 2014, 1402], ["Uruguai", "País", "América do Sul", 829, 874], ["Venezuela", "País", "América do Sul", 1406, 891], ["Outros países da América do Sul", "Outros países", "América do Sul", 2078, 1565], ["Ásia", "Continente", "Ásia", 25341, 18571], ["China", "País", "Ásia", 1279, 930], ["Japão", "País", "Ásia", 21189, 15013], ["Outros países da Ásia", "Outros países", "Ásia", 2873, 2628], ["Europa", "Continente", "Europa", 101017, 151875], ["Alemanha", "País", "Europa", 5719, 10918], ["Áustria", "País", "Europa", 607, 878], ["Bélgica", "País", "Europa", 2413, 3150], ["Espanha", "País", "Europa", 16833, 29497], ["França", "País", "Europa", 7476, 10267], ["Holanda", "País", "Europa", 1768, 3482], ["Irlanda", "País", "Europa", 3291, 2911], ["Itália", "País", "Europa", 11981, 22671], ["Noruega", "País", "Europa", 382, 1016], ["Portugal", "País", "Europa", 28771, 37198], ["Reino Unido", "País", "Europa", 15419, 16851], ["Suécia", "País", "Europa", 592, 1131], ["Suíça", "País", "Europa", 3194, 8926], ["Outros países da Europa", "Outros países", "Europa", 2571, 2979], ["Oceania", "Continente", "Oceania", 7233, 6647], ["Austrália", "País", "Oceania", 5581, 5255], ["Nova Zelândia", "País", "Oceania", 1623, 1357], ["Outros países da Oceania", "Outros países", "Oceania", 29, 35], ["Sem declaração", "Sem declaração", "—", 381, 265]], "ufs": [["RO", "Rondônia", "Norte", 3915, 3870, 1562409], ["AC", "Acre", "Norte", 605, 671, 733559], ["AM", "Amazonas", "Norte", 1250, 2332, 3483985], ["RR", "Roraima", "Norte", 618, 563, 450479], ["PA", "Pará", "Norte", 5159, 8490, 7581051], ["AP", "Amapá", "Norte", 956, 1354, 669526], ["TO", "Tocantins", "Norte", 1403, 2780, 1383445], ["MA", "Maranhão", "Nordeste", 4250, 4463, 6574789], ["PI", "Piauí", "Nordeste", 788, 1272, 3118360], ["CE", "Ceará", "Nordeste", 3077, 7213, 8452381], ["RN", "Rio Grande do Norte", "Nordeste", 1350, 3199, 3168027], ["PB", "Paraíba", "Nordeste", 1555, 2507, 3766528], ["PE", "Pernambuco", "Nordeste", 4964, 8934, 8796448], ["AL", "Alagoas", "Nordeste", 840, 1678, 3120494], ["SE", "Sergipe", "Nordeste", 703, 990, 2068017], ["BA", "Bahia", "Nordeste", 9972, 16075, 14016906], ["MG", "Minas Gerais", "Sudeste", 44044, 38705, 19597330], ["ES", "Espírito Santo", "Sudeste", 7864, 8684, 3514952], ["RJ", "Rio de Janeiro", "Sudeste", 15139, 19763, 15989929], ["SP", "São Paulo", "Sudeste", 51529, 54570, 41262199], ["PR", "Paraná", "Sul", 22445, 23418, 10444526], ["SC", "Santa Catarina", "Sul", 8434, 9068, 6248436], ["RS", "Rio Grande do Sul", "Sul", 10005, 10978, 10693929], ["MS", "Mato Grosso do Sul", "Centro-Oeste", 3774, 4203, 2449024], ["MT", "Mato Grosso", "Centro-Oeste", 3738, 4483, 3035122], ["GO", "Goiás", "Centro-Oeste", 15156, 20416, 6003788], ["DF", "Distrito Federal", "Centro-Oeste", 3210, 4223, 2570160]], "matriz": {"destinos": ["África do Sul", "Angola", "Outros países da África", "América Central", "Canadá", "Estados Unidos", "México", "Argentina", "Bolívia", "Chile", "Guiana Francesa", "Paraguai", "Suriname", "Uruguai", "Venezuela", "Outros países da América do Sul", "China", "Japão", "Outros países da Ásia", "Alemanha", "Áustria", "Bélgica", "Espanha", "França", "Holanda", "Irlanda", "Itália", "Noruega", "Portugal", "Reino Unido", "Suécia", "Suíça", "Outros países da Europa", "Austrália", "Nova Zelândia", "Outros países da Oceania"], "ufs": ["RO", "AC", "AM", "RR", "PA", "AP", "TO", "MA", "PI", "CE", "RN", "PB", "PE", "AL", "SE", "BA", "MG", "ES", "RJ", "SP", "PR", "SC", "RS", "MS", "MT", "GO", "DF"], "valores": [[21, 24, 7, 37, 29, 1672, 10, 54, 956, 5, 31, 31, 7, 0, 32, 82, 2, 163, 26, 29, 2, 24, 2093, 138, 22, 20, 210, 6, 1759, 186, 5, 41, 28, 13, 11, 0], [3, 3, 0, 29, 9, 47, 5, 9, 863, 4, 0, 5, 0, 0, 2, 88, 4, 15, 3, 11, 1, 2, 46, 6, 3, 2, 32, 4, 42, 11, 3, 10, 8, 6, 0, 0], [21, 8, 12, 67, 49, 456, 39, 52, 168, 19, 33, 8, 30, 2, 195, 341, 12, 372, 54, 138, 7, 24, 299, 127, 47, 13, 234, 14, 186, 83, 12, 364, 66, 19, 2, 2], [2, 1, 4, 12, 10, 43, 1, 7, 25, 0, 49, 7, 94, 0, 418, 385, 0, 7, 4, 6, 0, 2, 33, 17, 5, 0, 6, 1, 15, 8, 1, 8, 6, 1, 2, 0], [74, 55, 57, 61, 90, 1974, 25, 161, 338, 53, 1186, 61, 1288, 12, 226, 221, 15, 1133, 116, 391, 24, 145, 1538, 1169, 578, 46, 435, 35, 1209, 306, 34, 410, 83, 53, 8, 3], [8, 1, 3, 10, 6, 24, 2, 11, 35, 1, 1093, 6, 130, 1, 20, 14, 1, 25, 18, 16, 2, 3, 28, 719, 19, 4, 39, 0, 27, 14, 3, 19, 6, 0, 0, 1], [23, 25, 8, 7, 20, 396, 3, 43, 162, 6, 55, 13, 64, 5, 20, 22, 2, 34, 10, 51, 4, 112, 1265, 157, 86, 76, 171, 5, 928, 171, 5, 189, 24, 14, 2, 0], [41, 52, 46, 56, 82, 603, 16, 149, 374, 17, 1109, 25, 1588, 8, 265, 315, 3, 79, 39, 228, 17, 70, 900, 637, 119, 46, 443, 28, 782, 124, 44, 241, 78, 28, 12, 0], [31, 56, 14, 30, 29, 262, 5, 49, 47, 4, 65, 16, 78, 5, 21, 32, 5, 33, 13, 129, 14, 16, 171, 90, 65, 31, 203, 18, 245, 90, 10, 106, 45, 10, 10, 1], [55, 63, 52, 66, 243, 1561, 44, 206, 159, 40, 36, 47, 13, 18, 50, 59, 20, 99, 84, 573, 46, 119, 786, 553, 470, 45, 1927, 173, 1382, 315, 86, 581, 159, 94, 45, 2], [30, 52, 27, 33, 83, 645, 19, 76, 51, 13, 17, 11, 8, 5, 23, 37, 13, 38, 40, 232, 17, 36, 475, 208, 127, 33, 897, 158, 545, 137, 108, 215, 92, 25, 16, 0], [22, 81, 22, 27, 113, 929, 12, 81, 65, 28, 3, 22, 3, 12, 13, 35, 15, 57, 46, 221, 15, 26, 414, 195, 60, 28, 396, 20, 597, 158, 26, 162, 65, 71, 17, 0], [111, 377, 118, 126, 546, 2801, 39, 188, 127, 79, 6, 33, 3, 16, 32, 80, 41, 156, 92, 1479, 87, 127, 1368, 538, 175, 105, 1301, 50, 1843, 528, 76, 874, 196, 118, 40, 1], [18, 30, 9, 20, 61, 364, 15, 61, 98, 11, 1, 25, 0, 5, 7, 10, 6, 27, 15, 137, 2, 14, 396, 91, 41, 16, 413, 16, 294, 92, 16, 115, 52, 23, 11, 0], [21, 49, 16, 21, 50, 282, 16, 46, 52, 12, 4, 10, 0, 5, 3, 10, 8, 31, 17, 85, 7, 27, 167, 85, 22, 12, 222, 7, 161, 65, 15, 84, 29, 21, 28, 0], [181, 684, 158, 195, 459, 3605, 105, 569, 421, 150, 11, 87, 4, 37, 88, 126, 51, 414, 160, 1549, 90, 245, 3214, 1109, 275, 270, 3773, 69, 4290, 1004, 143, 1438, 487, 405, 133, 4], [372, 335, 324, 262, 1545, 35763, 236, 654, 422, 252, 8, 117, 14, 50, 117, 249, 163, 1153, 437, 1464, 118, 1085, 4584, 1945, 597, 590, 4599, 113, 17326, 4582, 142, 1125, 585, 984, 339, 4], [32, 34, 37, 42, 223, 4484, 28, 115, 43, 26, 1, 24, 2, 7, 15, 26, 21, 95, 75, 322, 30, 81, 1053, 443, 100, 98, 2230, 32, 4919, 1293, 61, 213, 153, 134, 41, 1], [269, 416, 264, 465, 1011, 10692, 249, 802, 196, 257, 9, 127, 8, 89, 108, 263, 197, 621, 917, 1710, 161, 259, 2326, 1871, 435, 191, 2411, 241, 3183, 1923, 272, 1205, 635, 905, 164, 4], [594, 696, 480, 646, 3388, 22327, 850, 1947, 971, 902, 19, 435, 11, 211, 299, 681, 690, 21276, 1775, 3498, 289, 553, 7058, 3093, 911, 1703, 5190, 217, 7704, 8404, 372, 1841, 1399, 4687, 871, 18], [117, 232, 85, 268, 766, 7632, 220, 832, 337, 182, 10, 2110, 9, 62, 95, 137, 152, 7019, 401, 1007, 113, 156, 5157, 1569, 251, 361, 3551, 53, 6331, 4831, 82, 508, 381, 554, 253, 5], [75, 78, 67, 143, 365, 4351, 103, 577, 119, 138, 3, 331, 3, 67, 42, 60, 144, 316, 211, 1593, 232, 70, 1060, 393, 104, 201, 2204, 33, 1639, 1526, 63, 302, 186, 449, 234, 4], [142, 76, 120, 264, 553, 3928, 218, 1313, 135, 223, 0, 399, 2, 1010, 55, 123, 551, 340, 541, 1086, 113, 77, 1346, 634, 126, 590, 1463, 43, 1105, 1738, 74, 345, 315, 1346, 561, 6], [34, 41, 20, 48, 63, 679, 19, 111, 351, 26, 0, 758, 1, 9, 13, 27, 16, 1466, 54, 84, 19, 140, 1144, 129, 46, 81, 237, 8, 1525, 465, 12, 86, 43, 154, 62, 0], [23, 24, 22, 47, 92, 1481, 16, 120, 1069, 21, 32, 120, 36, 9, 47, 60, 8, 539, 38, 104, 9, 92, 1695, 167, 47, 88, 335, 6, 1167, 423, 7, 138, 53, 54, 22, 0], [100, 160, 41, 74, 220, 8024, 47, 206, 240, 25, 34, 62, 12, 19, 48, 72, 26, 479, 147, 262, 40, 1970, 7095, 1324, 451, 1453, 1408, 26, 6233, 3296, 24, 1282, 254, 288, 48, 7], [59, 43, 98, 143, 345, 2079, 44, 192, 95, 39, 7, 36, 8, 39, 43, 88, 43, 215, 168, 232, 26, 88, 619, 336, 68, 99, 322, 22, 532, 497, 27, 218, 122, 380, 48, 1]]}}</script>
+<script>
+/* ---------- seções complementares (05 a 08) ---------- */
+(function(){
+"use strict";
+const D = JSON.parse(document.getElementById("payload2").textContent);
+const C = { fb:"#1B7A6B", usb:"#C0802A", other:"#7D8F97", ink:"#12262B", line:"#DBE2DE", muted:"#6E838A", flag:"#A8452F" };
+const nf = new Intl.NumberFormat("pt-BR");
+const nf1 = new Intl.NumberFormat("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const nf2 = new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num = v => nf.format(Math.round(v));
+const pct = v => (v==null || !isFinite(v)) ? "–" : nf1.format(v) + "%";
+const fx = (v,c) => new Intl.NumberFormat("pt-BR",{minimumFractionDigits:c,maximumFractionDigits:c}).format(v);
+let LABELS = true;
+
+const destinos = D.destinos.map(([destino,nivel,continente,h,m])=>({ destino, nivel, continente, h, m, t:h+m }));
+const TOT = destinos.find(r=>r.nivel==="Total");
+const paises = destinos.filter(r=>r.nivel==="País" || r.nivel==="Outros países" || r.destino==="América Central")
+  .map(r=>({ ...r, share:r.t/TOT.t*100, pm:r.m/r.t*100, rs:r.h/r.m*100 })).sort((a,b)=>b.t-a.t);
+const ufs = D.ufs.map(([sigla,uf,regiao,h,m,pop])=>({ sigla, uf, regiao, h, m, t:h+m, pop }));
+ufs.forEach(u=>{ u.share=u.t/TOT.t*100; u.pormil=u.t/u.pop*1000; u.pm=u.m/u.t*100; });
+const POP = ufs.reduce((s,u)=>s+u.pop,0);
+const PORMIL = TOT.t/POP*1000;
+const di = Object.fromEntries(D.matriz.destinos.map((d,j)=>[d,j]));
+const ui = Object.fromEntries(D.matriz.ufs.map((s,i)=>[s,i]));
+const ufT = Object.fromEntries(ufs.map(u=>[u.sigla,u.t]));
+const dT = D.matriz.destinos.map((d,j)=>D.matriz.valores.reduce((s,row)=>s+row[j],0));
+const cell = (s,d) => { const n = D.matriz.valores[ui[s]][di[d]]; return { destino:d, n, pu:n/ufT[s], pd:dT[di[d]] ? n/dT[di[d]] : 0 }; };
+const cells = s => D.matriz.destinos.map(d=>cell(s,d));
+
+/* gráficos no mesmo padrão do painel */
+const charts = {};
+const labelsPlugin = {
+  id:"dataLabelsX",
+  afterDatasetsDraw(chart){
+    if(!LABELS || chart.$nolabels) return;
+    const ctx = chart.ctx; ctx.save();
+    ctx.font = "600 10.5px " + Chart.defaults.font.family; ctx.fillStyle = "#3C575E";
+    if (chart.$stackTotal){
+      const meta = chart.getDatasetMeta(chart.data.datasets.length-1);
+      meta.data.forEach((el,i)=>{ ctx.textAlign="left"; ctx.textBaseline="middle"; ctx.fillText(chart.$stackTotal(i), el.x+6, el.y); });
+    } else {
+      chart.data.datasets.forEach((ds,di)=>{
+        const meta = chart.getDatasetMeta(di); if(meta.hidden) return;
+        meta.data.forEach((el,i)=>{ const v = ds.data[i]; if(v==null || !isFinite(v)) return;
+          ctx.textAlign="left"; ctx.textBaseline="middle"; ctx.fillText((chart.$fmt||pct)(v), el.x+6, el.y); });
+      });
+    }
+    ctx.restore();
+  }
+};
+const refLine = {
+  id:"refLineX",
+  afterDraw(ch){
+    if (typeof ch.$ref !== "number") return;
+    const x = ch.scales.x.getPixelForValue(ch.$ref), a = ch.chartArea, ctx = ch.ctx;
+    ctx.save(); ctx.strokeStyle = C.usb; ctx.setLineDash([4,3]); ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(x,a.top); ctx.lineTo(x,a.bottom); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle = C.usb; ctx.font = "600 10px " + Chart.defaults.font.family; ctx.textAlign = "left";
+    ctx.fillText(ch.$refLabel || "", x+4, a.bottom-4); ctx.restore();
+  }
+};
+function hbar(id, labels, datasets, opt){
+  opt = opt || {};
+  const fmt = opt.fmt || pct;
+  if (charts[id]) charts[id].destroy();
+  const ch = new Chart(document.getElementById(id), {
+    type:"bar", data:{ labels, datasets },
+    options:{ indexAxis:"y", layout:{ padding:{ top:6, right: opt.padRight || 58 } },
+      plugins:{ legend:{ display:!!opt.legend, position:"bottom",
+          labels:{ boxWidth:9, boxHeight:9, padding:11, usePointStyle:true, pointStyle:"rectRounded" } },
+        tooltip:{ backgroundColor:C.ink, padding:10, cornerRadius:3, boxWidth:9, boxHeight:9,
+          callbacks:{ label: ctx => " " + ctx.dataset.label + ": " + fmt(ctx.parsed.x) } } },
+      scales:{
+        x:{ beginAtZero:true, stacked:!!opt.stacked, grid:{ color:C.line, drawTicks:false }, border:{display:false},
+            ticks:{ callback:v=>(opt.axisFmt||fmt)(v) }, grace:"14%", min:opt.min, max:opt.max },
+        y:{ stacked:!!opt.stacked, grid:{ display:false }, border:{ color:C.line }, ticks:{ autoSkip:false } } } },
+    plugins:[labelsPlugin, refLine]
+  });
+  ch.$fmt = fmt; charts[id] = ch;
+  return ch;
+}
+const bar = (data, color) => ({ data, backgroundColor:color, borderWidth:0, borderRadius:2, barPercentage:.8, categoryPercentage:.86 });
+
+/* 05 */
+function strip(){
+  const top6 = destinos.filter(r=>r.nivel==="País").map(r=>r.t).sort((a,b)=>b-a).slice(0,6).reduce((s,x)=>s+x,0);
+  const st = [
+    { l:"Razão de sexo", v:nf1.format(TOT.h/TOT.m*100), c:"Homens por 100 mulheres" },
+    { l:"Nos seis principais países", v:pct(top6/TOT.t*100), c:"EUA, Portugal, Espanha, Japão, Itália e Reino Unido" },
+    { l:"Emigrantes por 1.000 habitantes", v:nf2.format(PORMIL), c:"Sobre a população residente de 2010" },
+    { l:"Mulheres na Tabela 1.2.1", v:num(TOT.m), c:pct(TOT.m/TOT.t*100) + " do total; " + num(TOT.h) + " homens" }
+  ];
+  document.getElementById("x-strip").innerHTML = st.map(s=>`<div class="stat"><div class="s-label">${s.l}</div><div class="s-value">${s.v}</div><div class="s-cmp">${s.c}</div></div>`).join("");
+}
+function continentes(){
+  const rows = destinos.filter(r=>r.nivel==="Continente" || r.nivel==="Sem declaração").sort((a,b)=>b.t-a.t);
+  const ch = hbar("x-continentes", rows.map(r=>r.destino), [{ label:"Emigrantes", ...bar(rows.map(r=>r.t), rows.map(r=>r.nivel==="Sem declaração"?"#C4CFD2":C.fb)) }], { fmt:num });
+  ch.options.plugins.tooltip.callbacks.label = ctx => { const r = rows[ctx.dataIndex]; return " " + num(r.t) + " · " + pct(r.t/TOT.t*100) + " do total · " + pct(r.m/r.t*100) + " mulheres"; };
+  ch.update();
+}
+function top20(){
+  const rows = paises.filter(r=>r.nivel==="País").slice(0,20);
+  const ch = hbar("x-top20", rows.map(r=>r.destino), [
+    { label:"Homens", ...bar(rows.map(r=>r.h), C.fb) }, { label:"Mulheres", ...bar(rows.map(r=>r.m), C.usb) }
+  ], { fmt:num, stacked:true, legend:true });
+  ch.$stackTotal = i => num(rows[i].t);
+  ch.options.plugins.tooltip.callbacks.label = ctx => " " + ctx.dataset.label + ": " + num(ctx.parsed.x) + " (" + pct(ctx.parsed.x/rows[ctx.dataIndex].t*100) + ")";
+  ch.update();
+}
+function feminizacao(){
+  const rows = paises.filter(r=>r.nivel==="País" && r.t>=2000).sort((a,b)=>b.pm-a.pm);
+  const ch = hbar("x-feminizacao", rows.map(r=>r.destino), [{ label:"% de mulheres", ...bar(rows.map(r=>r.pm), rows.map(r=>r.pm>=50?C.fb:C.other)) }], { min:0, max:100 });
+  ch.options.scales.x.grace = 0; ch.options.scales.x.ticks.stepSize = 25;
+  ch.$ref = 50; ch.$refLabel = "paridade";
+  ch.options.plugins.tooltip.callbacks.label = ctx => { const r = rows[ctx.dataIndex]; return " " + pct(r.pm) + " mulheres · " + num(r.t) + " emigrantes · razão de sexo " + nf1.format(r.rs); };
+  ch.update();
+}
+const sortD = { k:"t", dir:-1 };
+function tabelaDestinos(){
+  const rows = paises.slice().sort((a,b)=>{ const x=a[sortD.k], y=b[sortD.k]; return (typeof x==="string" ? x.localeCompare(y,"pt-BR") : x-y) * sortD.dir; });
+  const max = Math.max(...paises.map(r=>r.share));
+  document.querySelector("#x-tbl-destinos tbody").innerHTML = rows.map(r=>`<tr>
+    <td class="l">${r.destino}</td><td class="l" style="color:var(--muted)">${r.continente}</td><td>${num(r.t)}</td>
+    <td>${pct(r.share)}<span class="bar" style="width:${Math.max(1,Math.round(r.share/max*60))}px"></span></td>
+    <td>${num(r.h)}</td><td>${num(r.m)}</td><td>${pct(r.pm)}</td><td>${nf1.format(r.rs)}</td></tr>`).join("");
+}
+document.querySelectorAll("#x-tbl-destinos th.sortable").forEach(th=>th.addEventListener("click", ()=>{
+  const k = th.dataset.k;
+  sortD.dir = sortD.k===k ? -sortD.dir : (k==="destino"||k==="continente" ? 1 : -1); sortD.k = k;
+  document.querySelectorAll("#x-tbl-destinos th.sortable").forEach(o=>o.removeAttribute("aria-sort"));
+  th.setAttribute("aria-sort", sortD.dir>0 ? "ascending" : "descending");
+  tabelaDestinos();
+}));
+
+/* 06 */
+function regioes(){
+  const st = ["Norte","Nordeste","Sudeste","Sul","Centro-Oeste"].map(g=>{
+    const us = ufs.filter(u=>u.regiao===g); const t = us.reduce((s,u)=>s+u.t,0), p = us.reduce((s,u)=>s+u.pop,0), m = us.reduce((s,u)=>s+u.m,0);
+    return { l:g, v:pct(t/TOT.t*100), c:num(t) + " emigrantes · " + nf2.format(t/p*1000) + " por mil · " + pct(m/t*100) + " mulheres" };
+  });
+  document.getElementById("x-regioes").innerHTML = st.map(s=>`<div class="stat"><div class="s-label">${s.l}</div><div class="s-value">${s.v}</div><div class="s-cmp">${s.c}</div></div>`).join("");
+}
+function ufTotal(){
+  const rows = ufs.slice().sort((a,b)=>b.t-a.t);
+  const ch = hbar("x-uf-total", rows.map(r=>r.uf), [{ label:"Emigrantes", ...bar(rows.map(r=>r.t), C.fb) }], { fmt:num });
+  ch.options.plugins.tooltip.callbacks.label = ctx => { const r = rows[ctx.dataIndex]; return " " + num(r.t) + " · " + pct(r.share) + " do total · " + nf2.format(r.pormil) + " por mil"; };
+  ch.update();
+}
+function ufTaxa(){
+  const rows = ufs.slice().sort((a,b)=>b.pormil-a.pormil);
+  document.getElementById("x-u-taxa").textContent = "Intensidade relativa à população residente da UF em 2010. A linha tracejada é a média nacional (" + nf2.format(PORMIL) + " por mil); barras verdes estão acima dela.";
+  const ch = hbar("x-uf-taxa", rows.map(r=>r.uf), [{ label:"Por mil habitantes", ...bar(rows.map(r=>r.pormil), rows.map(r=>r.pormil>=PORMIL?C.fb:C.other)) }], { fmt:v=>nf2.format(v) });
+  ch.$ref = PORMIL; ch.$refLabel = "Brasil";
+  ch.options.plugins.tooltip.callbacks.label = ctx => { const r = rows[ctx.dataIndex]; return " " + nf2.format(r.pormil) + " por mil · " + num(r.t) + " emigrantes / " + num(r.pop) + " hab."; };
+  ch.update();
+}
+function tabelaUfs(){
+  document.querySelector("#x-tbl-ufs tbody").innerHTML = ufs.slice().sort((a,b)=>b.t-a.t).map(r=>`<tr>
+    <td class="l">${r.sigla}</td><td class="l">${r.uf}</td><td class="l" style="color:var(--muted)">${r.regiao}</td>
+    <td>${num(r.t)}</td><td>${pct(r.share)}</td><td>${nf2.format(r.pormil)}</td><td>${num(r.h)}</td><td>${num(r.m)}</td><td>${pct(r.pm)}</td></tr>`).join("");
+}
+
+/* 07 */
+const NCOL = 14;
+function heat(){
+  const modo = document.getElementById("x-modo").value;
+  const cols = paises.filter(r=>r.nivel==="País").slice(0,NCOL).map(r=>r.destino);
+  const val = c => modo==="uf" ? c.pu : modo==="pais" ? c.pd : c.n;
+  let max = 0; ufs.forEach(u=>cols.forEach(d=>{ max = Math.max(max, val(cell(u.sigla,d))); }));
+  const fmtc = v => modo==="n" ? (v>=1000 ? nf1.format(v/1000)+" mil" : num(v)) : nf.format(Math.round(v*100))+"%";
+  let html = "<thead><tr><th></th>" + cols.map(d=>`<th><span>${d}</span></th>`).join("") + "</tr></thead><tbody>";
+  let prev = null;
+  ufs.forEach(u=>{
+    const cls = prev && prev!==u.regiao ? ' class="reg-start"' : ""; prev = u.regiao;
+    html += `<tr${cls}><th>${u.uf}</th>` + cols.map(d=>{
+      const c = cell(u.sigla,d), v = val(c), a = max ? Math.sqrt(v/max) : 0;
+      const tt = `${u.uf} → ${d}: ${num(c.n)} pessoas · ${pct(c.pu*100)} dos emigrantes da UF · ${pct(c.pd*100)} dos emigrantes do país`;
+      return `<td title="${tt}" style="background:rgba(27,122,107,${(0.06+0.94*a).toFixed(3)});color:${a>0.62?"#fff":"var(--ink)"}">${v>0?fmtc(v):"–"}</td>`;
+    }).join("") + "</tr>";
+  });
+  document.getElementById("x-heat").innerHTML = html + "</tbody>";
+}
+function perfilUF(){
+  const s = document.getElementById("x-uf").value;
+  const rows = cells(s).sort((a,b)=>b.n-a.n).slice(0,10);
+  const ch = hbar("x-perfil-uf", rows.map(r=>r.destino), [{ label:"% dos emigrantes da UF", ...bar(rows.map(r=>r.pu*100), C.fb) }]);
+  ch.options.plugins.tooltip.callbacks.label = ctx => " " + pct(ctx.parsed.x) + " · " + num(rows[ctx.dataIndex].n) + " pessoas";
+  ch.update();
+}
+function perfilPais(){
+  const p = document.getElementById("x-pais").value;
+  const rows = ufs.map(u=>({ uf:u.uf, ...cell(u.sigla,p) })).sort((a,b)=>b.n-a.n).slice(0,10);
+  const ch = hbar("x-perfil-pais", rows.map(r=>r.uf), [{ label:"% dos emigrantes no país", ...bar(rows.map(r=>r.pd*100), C.fb) }]);
+  ch.options.plugins.tooltip.callbacks.label = ctx => " " + pct(ctx.parsed.x) + " · " + num(rows[ctx.dataIndex].n) + " pessoas";
+  ch.update();
+}
+(function(){
+  const su = document.getElementById("x-uf");
+  ufs.slice().sort((a,b)=>a.uf.localeCompare(b.uf,"pt-BR")).forEach(u=>su.appendChild(new Option(u.uf, u.sigla))); su.value = "MG";
+  const sp = document.getElementById("x-pais");
+  paises.filter(r=>r.nivel==="País").forEach(r=>sp.appendChild(new Option(r.destino))); sp.value = "Estados Unidos";
+  su.addEventListener("change", perfilUF); sp.addEventListener("change", perfilPais);
+  document.getElementById("x-modo").addEventListener("change", heat);
+})();
+
+document.getElementById("tg-labels").addEventListener("change", e=>{ LABELS = e.target.checked; Object.values(charts).forEach(c=>c.update()); });
+strip(); continentes(); top20(); feminizacao(); tabelaDestinos();
+regioes(); ufTotal(); ufTaxa(); tabelaUfs();
+heat(); perfilUF(); perfilPais();
+})();
+</script>
+</body>
+</html>
