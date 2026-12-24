@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brasileiros nos Estados Unidos — Visão geral</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script><style>
+
+:root{
+  --ink:#12262B; --ink-soft:#3C575E; --muted:#6E838A;
+  --paper:#EEF1EE; --card:#FFFFFF; --line:#DBE2DE;
+  --fb:#1B7A6B; --usb:#C0802A; --other:#7D8F97; --flag:#A8452F;
+  --radius:3px; --gap:18px;
+  --serif:"Charter","Bitstream Charter","Sitka Text",Cambria,"Georgia Pro",Georgia,"Times New Roman",serif;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;
+  font-feature-settings:"tnum" 1,"lnum" 1;padding:24px 20px 60px}
+.wrap{max-width:1240px;margin:0 auto}
+
+.idb-logo{display:block;height:42px;width:auto;margin-bottom:14px}
+.masthead{padding-top:2px;margin-bottom:22px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+.masthead h1{font-family:var(--serif);font-size:clamp(24px,2.9vw,38px);line-height:1.12;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.masthead .standfirst{margin-top:10px;font-size:14px;color:var(--ink-soft);max-width:64ch}
+.controls{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.switch{display:inline-flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:7px 14px 7px 11px;font-size:13px;color:var(--ink-soft);cursor:pointer;user-select:none;white-space:nowrap}
+.switch:focus-within{outline:2px solid var(--fb);outline-offset:2px}
+.switch input{accent-color:var(--fb);width:15px;height:15px;cursor:pointer}
+.btn{font:inherit;font-size:13px;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:7px 14px;cursor:pointer}
+.btn:hover{border-color:var(--ink-soft);color:var(--ink)}
+
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 22px;font-size:12.5px;color:var(--ink-soft)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.swatch{width:11px;height:11px;border-radius:2px;flex:none}
+.sw-fb{background:var(--fb)}.sw-usb{background:var(--usb)}.sw-other{background:var(--other)}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:28px}
+.kpi{background:var(--card);padding:16px 18px 15px}
+.kpi .k-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kpi .k-value{font-family:var(--serif);font-size:31px;line-height:1.1;margin:7px 0 3px;font-weight:600}
+.kpi .k-sub{font-size:12.5px;color:var(--ink-soft)}
+.kpi.accent .k-value{color:var(--fb)}
+.kpi.model .k-value{color:var(--usb)}
+
+section{margin-bottom:30px}
+.sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--ink);padding-bottom:7px;margin-bottom:var(--gap)}
+.sec-num{font-family:var(--mono);font-size:12px;color:var(--flag);letter-spacing:.04em}
+.sec-head h2{font-family:var(--serif);font-size:20px;font-weight:600;letter-spacing:-.005em}
+.sec-head .sec-note{margin-left:auto;font-size:12px;color:var(--muted);text-align:right}
+
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:var(--gap)}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--gap)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px 18px;min-width:0}
+.card h3{font-size:13.5px;font-weight:650;letter-spacing:-.005em}
+.card .universe{font-size:11.5px;color:var(--muted);margin-top:3px;margin-bottom:12px;line-height:1.35}
+.chart-box{position:relative;height:290px}
+.chart-box.tall{height:430px}
+.chart-box.short{height:210px}
+.chart-box.xl{height:620px}
+
+.stat-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.stat{background:var(--card);padding:13px 15px}
+.strip-head{margin-bottom:8px}
+.strip-head b{font-family:var(--serif);font-size:15px;font-weight:400;color:var(--ink);display:block}
+.strip-head span{font-size:11.5px;color:var(--muted);line-height:1.35;display:block;margin-top:2px}
+.stat .s-label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.stat .s-value{font-family:var(--serif);font-size:23px;margin-top:5px;color:var(--fb)}
+.stat .s-value.model{color:var(--usb)}
+.stat .s-value.alert{color:var(--flag)}
+.stat .s-cmp{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+
+.matrix{width:100%;border-collapse:collapse;font-size:13px}
+.matrix td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:top}
+.matrix tr:first-child td{border-top:none}
+.matrix td.cat{font-weight:620;width:340px}
+.matrix td.chan{color:var(--ink-soft)}
+.badge{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.note-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.note-card{background:var(--card);padding:15px 17px}
+.note-card h4{font-size:13px;font-weight:650;margin-bottom:3px}
+.note-card .sub{font-size:11.5px;color:var(--flag);font-weight:600;margin-bottom:7px}
+.note-card p{font-size:12.5px;color:var(--ink-soft);line-height:1.45}
+
+.table-tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;align-items:center}
+.table-tools select,.table-tools input{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);
+  border-radius:var(--radius);background:var(--card);color:var(--ink)}
+.table-tools input{min-width:210px}
+.universe-line{font-size:12px;color:var(--muted);margin-bottom:10px;min-height:18px}
+.table-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;max-height:520px;overflow-y:auto}
+table#tbl{width:100%;min-width:1080px;border-collapse:collapse;font-size:13px;table-layout:fixed}#tbl col.c-block{width:140px}#tbl col.c-label{width:26%}#tbl col.c-value{width:170px}#tbl col.c-univ{width:22%}#tbl col.c-src{width:22%}#tbl col.c-tier{width:118px}
+#tbl thead th{position:sticky;top:0;background:var(--card);z-index:3;text-align:right;padding:10px 12px;
+  border-bottom:1.5px solid var(--ink);font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);white-space:nowrap;cursor:pointer;user-select:none;font-weight:650}
+#tbl thead th{text-align:left}#tbl thead th:nth-child(3){text-align:right}
+#tbl thead th:hover{color:var(--ink)}
+#tbl thead th[aria-sort="ascending"]:after{content:"▲";font-size:8px;margin-left:5px}
+#tbl thead th[aria-sort="descending"]:after{content:"▼";font-size:8px;margin-left:5px}
+#tbl tbody td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:baseline;line-height:1.4;overflow-wrap:break-word}#tbl tbody td.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}#tbl tbody td.lbl{color:var(--ink)}#tbl tbody td.meta{color:var(--muted);font-size:11.5px;line-height:1.38}#tbl tbody td.t{white-space:nowrap;font-size:11.5px;color:var(--ink-soft)}
+
+#tbl tbody td:first-child{color:var(--muted);font-size:11.5px}
+#tbl tbody tr:hover td{background:#F7F9F7}
+.tier{font-family:var(--mono);font-size:10.5px;white-space:nowrap}
+.tier.a{color:var(--fb)}.tier.b{color:var(--usb)}.tier.c{color:var(--flag)}
+.key{font-size:11.5px;color:var(--muted);margin-top:9px;display:flex;flex-wrap:wrap;gap:4px 18px}
+
+footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);
+  display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+
+@media (max-width:860px){
+  .idb-logo{height:34px}
+  .masthead h1{white-space:normal;font-size:clamp(24px,6vw,32px)}
+  .masthead{grid-template-columns:1fr}
+  .controls{align-items:flex-start;flex-direction:row;flex-wrap:wrap}
+  .sec-head .sec-note{display:none}
+  .matrix td.cat{width:auto}
+}
+@media print{
+  body{background:#fff;padding:0}
+  .controls,.table-tools{display:none}
+  .card,.kpis,.stat-strip,.table-wrap,.note-cards{break-inside:avoid;box-shadow:none}
+  .table-wrap{max-height:none}
+  section{break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.masthead{grid-template-columns:1fr;row-gap:0}
+.masthead h1{max-width:none;white-space:nowrap}
+.masthead .standfirst{max-width:none;margin-top:10px}
+.masthead .controls{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-top:16px}
+@media (max-width:900px){
+  .masthead h1{white-space:normal;font-size:clamp(22px,4.6vw,32px)}
+  .masthead .controls{justify-content:flex-start}
+}
+.cross{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 18px;margin-bottom:var(--gap);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cross label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.cross select{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);
+  border-radius:var(--radius);background:var(--card);color:var(--ink);min-width:200px}
+.cross .status{font-size:12.5px;color:var(--ink-soft);margin-left:auto;text-align:right}
+.cross .status b{color:var(--fb)}
+
+
+.kpis{grid-template-columns:repeat(4,1fr)}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.map-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap)}
+@media (max-width:960px){.map-grid{grid-template-columns:1fr}}
+#map{width:100%;height:auto;display:block;max-height:640px}
+#map path{cursor:pointer}
+#map path:hover,#map path.on{stroke:#12262B;stroke-width:70}
+#map text{font-family:var(--sans)}
+.tip{position:fixed;pointer-events:none;background:#12262B;color:#fff;font-size:12.5px;padding:9px 11px;border-radius:3px;display:none;z-index:9;line-height:1.4}
+.map-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink-soft);margin:4px 0 10px}
+.map-legend span{display:inline-flex;align-items:center;gap:6px}
+.caveat{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.45}
+.perfis{width:100%;border-collapse:collapse;font-size:13px}
+.perfis th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:650;text-align:right;padding:7px 10px;border-bottom:1.5px solid var(--ink)}
+.perfis th:first-child,.perfis td:first-child{text-align:left}
+.perfis td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.perfis tr:first-child td{font-weight:650}
+.perfis td.hl{color:var(--fb);font-weight:650}
+.tier.d{color:#4E9C90}
+#nzmap{width:100%;height:auto;display:block;max-height:760px;font-family:var(--sans)}
+#nzmap .pt{cursor:pointer}
+#nzmap .pt:hover{stroke:#12262B;stroke-width:2}
+
+.kpis{grid-template-columns:repeat(3,1fr)}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.navbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.navbar a{font-size:12.5px;text-decoration:none;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+.navbar a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.navbar a:hover{border-color:var(--ink-soft)}
+.navbar .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:650;align-self:center;margin-right:4px}
+.mt{margin-top:var(--gap)}
+.topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+@media (max-width:980px){.topics{grid-template-columns:repeat(2,1fr)}}@media (max-width:620px){.topics{grid-template-columns:1fr}}
+.topic{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px 18px 16px;text-decoration:none;color:inherit;transition:border-color .15s}
+.topic:hover{border-color:var(--ink)}
+.topic .tn{font-family:var(--mono);font-size:11px;color:var(--flag);font-weight:600}
+.topic h3{font-size:15.5px;margin:6px 0 6px}
+.topic p{font-size:12.5px;color:var(--ink-soft);margin:0 0 12px;line-height:1.5;flex:1}
+.topic ul{list-style:none;margin:0 0 12px;padding:0;font-size:12px;border-top:1px solid var(--line)}
+.topic li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.topic li b{font-variant-numeric:tabular-nums;color:var(--fb)}
+.topic .go{font-size:12px;font-weight:650;color:var(--ink)}
+.note-cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:860px){.note-cards.c3{grid-template-columns:1fr}}
+.matrix td.cat{width:240px}
+.rank{width:100%;border-collapse:collapse;font-size:13px}
+.rank th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:650;text-align:right;padding:7px 10px;border-bottom:1.5px solid var(--ink)}
+.rank th:first-child,.rank td:first-child,.rank th:nth-child(2),.rank td:nth-child(2){text-align:left}
+.rank td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.rank td.n{color:var(--muted);font-family:var(--mono);font-size:11.5px;width:28px}
+.rank tr.tot td{font-weight:650;border-top:1.5px solid var(--ink)}
+.bar-in{display:block;height:9px;background:var(--usb);border-radius:2px}
+.tl{list-style:none;position:relative;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.tl li:first-child{border-top:none}
+.tl .d{font-family:var(--mono);font-size:12px;color:var(--flag);font-weight:600}
+.tl b{display:block;font-weight:650;margin-bottom:2px}
+.tl span{color:var(--ink-soft)}
+</style></head>
+<body><div class="wrap"><img class="idb-logo" alt="Instituto Diáspora Brasil" src="data:image/png;base64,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">
+<header class="masthead"><div><div class="eyebrow">Instituto Diáspora Brasil · ACS 2025 e 2024 · Itamaraty · DHS · USCIS · Banco Central</div><h1>Brasileiros nos Estados Unidos</h1></div>
+<p class="standfirst">Os Estados Unidos abrigam a maior comunidade brasileira no exterior: cerca de 700 mil pessoas nascidas no Brasil em 2025, ou 2,07 milhões segundo a estimativa consular. É uma comunidade recente, concentrada na Flórida, em Massachusetts e na Califórnia, mais escolarizada que a média dos imigrantes, empreendedora e fortemente ligada ao Brasil, mas internamente desigual e exposta a um ambiente migratório mais restritivo. Este painel resume os principais indicadores; os painéis temáticos aprofundam cada dimensão.</p>
+<div class="controls"><label class="switch"><input type="checkbox" id="tg-labels" checked> Rótulos de dados</label></div></header>
+<nav class="navbar"><span class="lbl">Painéis</span><a href="brasileiros_eua_0_visao_geral.html" class=on>Visão geral</a><a href="brasileiros_eua_1_populacao_territorio.html">1 · População e território</a><a href="brasileiros_eua_2_perfil_socioeconomico.html">2 · Perfil socioeconômico</a><a href="brasileiros_eua_3_status_migratorio.html">3 · Status e política migratória</a><a href="brasileiros_eua_4_economia_transnacional.html">4 · Empreendedorismo e remessas</a></nav><div class="legend"><span><i class="swatch sw-fb"></i> Brasileiros (registro oficial ou ACS)</span><span><i class="swatch sw-other"></i> Comparação ou referência</span><span><i class="swatch sw-usb"></i> Outro método ou valor derivado</span></div><div class="kpis"><div class="kpi accent"><div class="k-label">Nascidos no Brasil, 2025</div><div class="k-value">≈ 700 mil</div><div class="k-sub">1,4% dos 50,4 milhões de imigrantes; +106% desde 2010</div></div><div class="kpi model"><div class="k-label">Estimativa consular, Itamaraty 2025</div><div class="k-value">2,07 mi</div><div class="k-sub">39,1% dos brasileiros no exterior</div></div><div class="kpi accent"><div class="k-label">Flórida, Massachusetts e Califórnia</div><div class="k-value">≈ 50%</div><div class="k-sub">Dos nascidos no Brasil; Flórida lidera com 25%</div></div><div class="kpi accent"><div class="k-label">Bacharelado ou mais (25+ anos)</div><div class="k-value">48%</div><div class="k-sub">Contra 36% dos imigrantes e 37% dos nativos</div></div><div class="kpi accent"><div class="k-label">Renda domiciliar mediana</div><div class="k-value">US$ 87.500</div><div class="k-sub">Pobreza de 13%; 20% sem seguro-saúde</div></div><div class="kpi accent"><div class="k-label">Novos residentes permanentes, AF 2023</div><div class="k-value">28.880</div><div class="k-sub">Máximo da série; 49% por emprego</div></div></div>
+<section><div class="sec-head"><span class="sec-num">01</span><h2>A comunidade em números</h2><span class="sec-note">ACS 2025 e 2024 · Itamaraty · DHS · Banco Central</span></div><div class="grid-2"><div class="card"><h3>Nascidos no Brasil residentes nos Estados Unidos</h3><div class="universe">Mil pessoas. 2010 derivado do crescimento de 106% até 2025. A variação entre 2024 e 2025 está dentro da margem de erro amostral.</div><div class="chart-box" style=height:270px><canvas id="v-hist" role="img"></canvas></div></div><div class="card"><h3>Quatro medidas da presença brasileira</h3><div class="universe">Mil pessoas. Universos e métodos distintos: as medidas não se somam e não devem ser comparadas como se fossem a mesma população.</div><div class="chart-box" style=height:270px><canvas id="v-med" role="img"></canvas></div></div></div><div class="mt"></div><div class="grid-2"><div class="card"><h3>Principais estados de residência, 2025</h3><div class="universe">Nascidos no Brasil, mil pessoas, ACS de um ano. Os três primeiros reúnem metade da comunidade.</div><div class="chart-box" style=height:270px><canvas id="v-uf" role="img"></canvas></div></div><div class="card"><h3>Brasileiros e conjunto dos imigrantes</h3><div class="universe">Percentuais, ACS 2024. Escolaridade e participação no trabalho mais altas; chegada mais recente e, por isso, naturalização mais baixa.</div><div class="chart-box" style=height:270px><canvas id="v-perfil" role="img"></canvas></div></div></div><div class="mt"></div><div class="grid-2"><div class="card"><h3>Novos residentes permanentes nascidos no Brasil</h3><div class="universe">Anos fiscais 2014–2023. O fluxo quase triplicou; em 2023, 2,5% de todos os novos green cards.</div><div class="chart-box" style=height:250px><canvas id="v-lpr" role="img"></canvas></div></div><div class="card"><h3>Transferências pessoais recebidas pelo Brasil</h3><div class="universe">US$ bilhões, todas as origens; 2024 derivado (laranja). Os Estados Unidos respondem por mais da metade.</div><div class="chart-box" style=height:250px><canvas id="v-rem" role="img"></canvas></div></div></div></section><section><div class="sec-head"><span class="sec-num">02</span><h2>Painéis temáticos</h2><span class="sec-note">Aprofundamento por tema</span></div><div class="topics"><a class="topic" href="brasileiros_eua_1_populacao_territorio.html"><span class="tn">Painel 1</span><h3>População e território</h3><p>Quantos somos segundo cada fonte, onde vivemos e como se formou a comunidade, de Governador Valadares a 2025.</p><ul><li><span>Ancestralidade brasileira</span><b>551 mil</b></li><li><span>Diáspora ampliada (MPI)</span><b>950 mil</b></li><li><span>Consulado em Nova York</span><b>500 mil</b></li></ul><span class="go">Abrir painel →</span></a><a class="topic" href="brasileiros_eua_2_perfil_socioeconomico.html"><span class="tn">Painel 2</span><h3>Perfil socioeconômico</h3><p>Idade, chegada, sexo, escolaridade, estudantes, língua, trabalho, renda, pobreza e moradia, comparados aos demais grupos.</p><ul><li><span>Idade mediana</span><b>40 anos</b></li><li><span>Mulheres</span><b>54,5%</b></li><li><span>Estudantes, 2025–26</span><b>17.934</b></li></ul><span class="go">Abrir painel →</span></a><a class="topic" href="brasileiros_eua_3_status_migratorio.html"><span class="tn">Painel 3</span><h3>Status e política migratória</h3><p>Green cards, naturalização, fronteira, remoções, população não autorizada, DACA e marcos da política migratória.</p><ul><li><span>Naturalizados</span><b>33%</b></li><li><span>Não autorizados, 2022</span><b>≈ 230 mil</b></li><li><span>DACA, jun. 2026</span><b>2.990</b></li></ul><span class="go">Abrir painel →</span></a><a class="topic" href="brasileiros_eua_4_economia_transnacional.html"><span class="tn">Painel 4</span><h3>Empreendedorismo e remessas</h3><p>Trabalho por conta própria, remessas ao Brasil e os vínculos econômicos e sociais da comunidade transnacional.</p><ul><li><span>Autoemprego</span><b>22%</b></li><li><span>Remessas dos EUA, 2025</span><b>US$ 2,25 bi</b></li><li><span>Participação dos EUA</span><b>≈ 53%</b></li></ul><span class="go">Abrir painel →</span></a></div></section><section><div class="sec-head"><span class="sec-num">03</span><h2>Principais conclusões</h2><span class="sec-note">Síntese do estudo</span></div><div class="note-cards c3"><div class="note-card"><h4>Maior comunidade no exterior</h4><div class="sub">Crescimento acelerado</div><p>Cerca de 700 mil nascidos no Brasil em 2025, o dobro de 2010; o Itamaraty estima 2,07 milhões, 39% dos brasileiros no exterior.</p></div><div class="note-card"><h4>Comunidade recente e qualificada</h4><div class="sub">Perfil distinto</div><p>Quase dois terços chegaram depois de 2010; 48% têm bacharelado, acima de imigrantes e nativos; 73% participam da força de trabalho.</p></div><div class="note-card"><h4>Desigualdade interna</h4><div class="sub">Renda alta, vulnerabilidade real</div><p>Renda mediana de US$ 87.500, mas 13% abaixo da linha de pobreza, 20% sem seguro-saúde e metade dos inquilinos com sobrecarga habitacional.</p></div><div class="note-card"><h4>Status em transformação</h4><div class="sub">Mais vias legais, mais fiscalização</div><p>Green cards por emprego em alta e naturalização ainda baixa (33%); cerca de 230 mil sem autorização e deportações em voos fretados dobrando em 2025.</p></div><div class="note-card"><h4>Empreendedorismo</h4><div class="sub">Um em cada cinco</div><p>22% dos ocupados trabalham por conta própria, 2,4 vezes a taxa dos nativos, sobretudo em negócios não incorporados.</p></div><div class="note-card"><h4>Vínculo transnacional</h4><div class="sub">Remessas e redes</div><p>Os Estados Unidos originam cerca de US$ 2,25 bilhões por ano em transferências ao Brasil, além de ideias, práticas e investimentos.</p></div></div></section>
+<footer><span>Fonte: U.S. Census Bureau, American Community Survey 2025 e 2024 (tabulações do MPI); Ministério das Relações Exteriores, Relatório Consular Anual 2025; DHS/OHSS; USCIS; Banco Central do Brasil. Detalhes metodológicos nos painéis temáticos.</span><span>Instituto Diáspora Brasil · dezembro de 2026</span></footer></div>
+<script>const SPECS=[{"id": "v-hist", "labels": ["1980", "2000", "2010", "2024", "2025"], "ds": [{"label": "Nascidos no Brasil (mil)", "data": [41, 212, 340, 725, 700], "color": ["other", "other", "usb", "fb", "fb"]}], "fmt": {"suf": " mil"}, "max": 800, "step": 200}, {"id": "v-med", "h": true, "labels": [["ACS 2025", "nascidos no Brasil"], ["ACS 2025", "ancestralidade"], ["MPI (ACS 2024)", "diáspora ampliada"], ["Itamaraty 2025", "estimativa consular"]], "ds": [{"label": "Pessoas (mil)", "data": [700, 551, 950, 2067], "color": ["fb", "other", "usb", "usb"]}], "fmt": {"suf": " mil"}, "max": 2400, "step": 400}, {"id": "v-uf", "h": true, "labels": ["Flórida", "Massachusetts", "Califórnia", "Nova Jersey", "Texas"], "ds": [{"label": "Nascidos no Brasil, 2025 (mil)", "data": [177.6, 111.4, 63.8, 47.6, 39.3], "color": ["fb", "fb", "fb", "other", "other"]}], "fmt": {"d": 1, "suf": " mil"}, "ax": {"suf": " mil"}, "max": 200, "step": 50}, {"id": "v-perfil", "labels": [["Bacharelado", "ou mais"], ["Participação na", "força de trabalho"], ["Chegaram em", "2010 ou depois"], ["Naturalizados"], ["Abaixo da linha", "de pobreza"]], "ds": [{"label": "Brasileiros", "data": [48, 73, 64, 33, 13], "color": "fb"}, {"label": "Conjunto dos imigrantes", "data": [36, 68, 38, 51, 14], "color": "other"}], "legend": true, "fmt": {"suf": "%"}, "max": 80, "step": 20}, {"id": "v-lpr", "labels": ["2014", "2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023"], "ds": [{"label": "Novos residentes permanentes nascidos no Brasil", "data": [10430, 11420, 13810, 14990, 15390, 19830, 16750, 18350, 24170, 28880], "color": "fb"}], "fmt": {}, "max": 35000, "step": 5000, "nolab": false, "onlyLast": true}, {"id": "v-rem", "labels": ["2018", "2022", "2023", "2024", "2025"], "ds": [{"label": "Transferências pessoais recebidas pelo Brasil (US$ bi)", "data": [2.5, 4.7, 3.9, 4.25, 4.23], "color": ["fb", "fb", "fb", "usb", "fb"]}], "fmt": {"d": 2, "pre": "US$ ", "suf": " bi"}, "ax": {"pre": "US$ ", "suf": " bi"}, "max": 5, "step": 1}];
+const C={fb:"#1B7A6B",usb:"#C0802A",other:"#7D8F97",flag:"#A8452F",line:"#DBE2DE",muted:"#6E838A",ink:"#12262B",lt:"#B5C3BE"};
+Chart.defaults.font.family=getComputedStyle(document.body).fontFamily;Chart.defaults.font.size=11.5;Chart.defaults.color=C.muted;Chart.defaults.animation=false;Chart.defaults.maintainAspectRatio=false;
+const col=c=>Array.isArray(c)?c.map(x=>C[x]||x):(C[c]||c);
+const F=f=>v=>v==null?"":(f.pre||"")+Number(v).toLocaleString("pt-BR",{minimumFractionDigits:f.d||0,maximumFractionDigits:f.d||0})+(f.suf||"");
+const FM={};const LBL=document.getElementById("tg-labels");
+const lab={id:"lab",afterDatasetsDraw(ch){if(LBL&&!LBL.checked)return;const fm=FM[ch.canvas.id];if(!fm||fm.nolab)return;const ctx=ch.ctx,h=ch.options.indexAxis==="y";ctx.save();ctx.font="600 10.5px "+Chart.defaults.font.family;ctx.fillStyle="#3C575E";
+ ch.data.datasets.forEach((ds,di)=>{const m=ch.getDatasetMeta(di);if(m.hidden)return;m.data.forEach((el,i)=>{const v=ds.data[i];if(v==null)return;if(fm.onlyLast&&i!==ds.data.length-1)return;const t=fm.f(v);
+ if(fm.stack){const yb=(el.y+el.base)/2;ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(t,el.x,yb);ctx.fillStyle="#3C575E";if(di===ch.data.datasets.length-1){const tot=fm.tot?fm.tot[i]:ch.data.datasets.reduce((a,d)=>a+(d.data[i]||0),0);ctx.textBaseline="bottom";ctx.font="700 11.5px "+Chart.defaults.font.family;ctx.fillText(fm.f(Math.round(tot*10)/10),el.x,el.y-5);ctx.font="600 10.5px "+Chart.defaults.font.family;}}else if(h){ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(t,el.x+6,el.y);}else if(ch.config.type==="line"){ctx.textAlign="center";ctx.textBaseline="bottom";ctx.fillText(t,el.x,el.y-7);}else{ctx.textAlign="center";if(v<0){ctx.textBaseline="top";ctx.fillText(t,el.x,el.y+5);}else{ctx.textBaseline="bottom";ctx.fillText(t,el.x,el.y-5);}}});});ctx.restore();}};
+const CH={};
+function mk(s){const h=!!s.h, f=F(s.fmt||{}), ax=s.ax?F(s.ax):f; FM[s.id]={f,onlyLast:s.onlyLast,nolab:s.nolab,stack:!!s.stacked,tot:s.tot};
+ const val={grid:{color:C.line,drawTicks:false},border:{display:false},beginAtZero:true,ticks:{callback:v=>ax(v)},grace:s.max==null?"14%":0};
+ if(s.min!=null)val.min=s.min; if(s.max!=null)val.max=s.max; if(s.step)val.ticks.stepSize=s.step;
+ const cat={grid:{display:false},border:{color:C.line},ticks:{autoSkip:false,maxRotation:0}};
+ if(s.stacked){val.stacked=true;cat.stacked=true;} if(s.type==="line")cat.offset=true;
+ const ds=s.ds.map(d=>{const o={label:d.label,data:d.data,borderWidth:0,borderRadius:2,barPercentage:.8,categoryPercentage:.76,backgroundColor:col(d.color),borderColor:col(d.color)};
+   if(s.type==="line"){Object.assign(o,{borderWidth:2,pointRadius:3.5,tension:0,fill:!!d.fill,backgroundColor:d.fill?"rgba(27,122,107,.08)":col(d.color),spanGaps:true,borderDash:d.dash||[]});}
+   return o;});
+ CH[s.id]=new Chart(document.getElementById(s.id),{type:s.type||"bar",data:{labels:s.labels,datasets:ds},
+  options:{indexAxis:h?"y":"x",layout:{padding:{top:8,right:h?70:14,left:6}},plugins:{legend:{display:!!s.legend,position:"bottom",labels:{boxWidth:9,boxHeight:9,padding:11,usePointStyle:true,pointStyle:"rectRounded"}},
+  tooltip:{backgroundColor:C.ink,padding:9,cornerRadius:3,callbacks:{label:c=>" "+(c.dataset.label?c.dataset.label+": ":"")+f(h?c.parsed.x:c.parsed.y)}}},scales:h?{x:val,y:cat}:{x:cat,y:val}},plugins:[lab]});}
+SPECS.forEach(mk);
+if(LBL)LBL.addEventListener("change",()=>Object.values(CH).forEach(c=>c.update()));
+</script></body></html>
