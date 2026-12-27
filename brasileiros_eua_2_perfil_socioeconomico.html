@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brasileiros nos Estados Unidos — Perfil socioeconômico</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script><style>
+
+:root{
+  --ink:#12262B; --ink-soft:#3C575E; --muted:#6E838A;
+  --paper:#EEF1EE; --card:#FFFFFF; --line:#DBE2DE;
+  --fb:#1B7A6B; --usb:#C0802A; --other:#7D8F97; --flag:#A8452F;
+  --radius:3px; --gap:18px;
+  --serif:"Charter","Bitstream Charter","Sitka Text",Cambria,"Georgia Pro",Georgia,"Times New Roman",serif;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;
+  font-feature-settings:"tnum" 1,"lnum" 1;padding:24px 20px 60px}
+.wrap{max-width:1240px;margin:0 auto}
+
+.idb-logo{display:block;height:42px;width:auto;margin-bottom:14px}
+.masthead{padding-top:2px;margin-bottom:22px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+.masthead h1{font-family:var(--serif);font-size:clamp(24px,2.9vw,38px);line-height:1.12;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.masthead .standfirst{margin-top:10px;font-size:14px;color:var(--ink-soft);max-width:64ch}
+.controls{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.switch{display:inline-flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:7px 14px 7px 11px;font-size:13px;color:var(--ink-soft);cursor:pointer;user-select:none;white-space:nowrap}
+.switch:focus-within{outline:2px solid var(--fb);outline-offset:2px}
+.switch input{accent-color:var(--fb);width:15px;height:15px;cursor:pointer}
+.btn{font:inherit;font-size:13px;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:7px 14px;cursor:pointer}
+.btn:hover{border-color:var(--ink-soft);color:var(--ink)}
+
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 22px;font-size:12.5px;color:var(--ink-soft)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.swatch{width:11px;height:11px;border-radius:2px;flex:none}
+.sw-fb{background:var(--fb)}.sw-lt{background:#B5C3BE}.sw-usb{background:var(--usb)}.sw-other{background:var(--other)}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:28px}
+.kpi{background:var(--card);padding:16px 18px 15px}
+.kpi .k-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kpi .k-value{font-family:var(--serif);font-size:31px;line-height:1.1;margin:7px 0 3px;font-weight:600}
+.kpi .k-sub{font-size:12.5px;color:var(--ink-soft)}
+.kpi.accent .k-value{color:var(--fb)}
+.kpi.model .k-value{color:var(--usb)}
+
+section{margin-bottom:30px}
+.sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--ink);padding-bottom:7px;margin-bottom:var(--gap)}
+.sec-num{font-family:var(--mono);font-size:12px;color:var(--flag);letter-spacing:.04em}
+.sec-head h2{font-family:var(--serif);font-size:20px;font-weight:600;letter-spacing:-.005em}
+.sec-head .sec-note{margin-left:auto;font-size:12px;color:var(--muted);text-align:right}
+
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:var(--gap)}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--gap)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px 18px;min-width:0}
+.card h3{font-size:13.5px;font-weight:650;letter-spacing:-.005em}
+.card .universe{font-size:11.5px;color:var(--muted);margin-top:3px;margin-bottom:12px;line-height:1.35}
+.chart-box{position:relative;height:290px}
+.chart-box.tall{height:430px}
+.chart-box.short{height:210px}
+.chart-box.xl{height:620px}
+
+.stat-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.stat{background:var(--card);padding:13px 15px}
+.strip-head{margin-bottom:8px}
+.strip-head b{font-family:var(--serif);font-size:15px;font-weight:400;color:var(--ink);display:block}
+.strip-head span{font-size:11.5px;color:var(--muted);line-height:1.35;display:block;margin-top:2px}
+.stat .s-label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.stat .s-value{font-family:var(--serif);font-size:23px;margin-top:5px;color:var(--fb)}
+.stat .s-value.model{color:var(--usb)}
+.stat .s-value.alert{color:var(--flag)}
+.stat .s-cmp{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+
+.matrix{width:100%;border-collapse:collapse;font-size:13px}
+.matrix td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:top}
+.matrix tr:first-child td{border-top:none}
+.matrix td.cat{font-weight:620;width:340px}
+.matrix td.chan{color:var(--ink-soft)}
+.badge{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.note-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.note-card{background:var(--card);padding:15px 17px}
+.note-card h4{font-size:13px;font-weight:650;margin-bottom:3px}
+.note-card .sub{font-size:11.5px;color:var(--flag);font-weight:600;margin-bottom:7px}
+.note-card p{font-size:12.5px;color:var(--ink-soft);line-height:1.45}
+
+.table-tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;align-items:center}
+.table-tools select,.table-tools input{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);
+  border-radius:var(--radius);background:var(--card);color:var(--ink)}
+.table-tools input{min-width:210px}
+.universe-line{font-size:12px;color:var(--muted);margin-bottom:10px;min-height:18px}
+.table-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;max-height:520px;overflow-y:auto}
+table#tbl{width:100%;min-width:1080px;border-collapse:collapse;font-size:13px;table-layout:fixed}#tbl col.c-block{width:140px}#tbl col.c-label{width:26%}#tbl col.c-value{width:170px}#tbl col.c-univ{width:22%}#tbl col.c-src{width:22%}#tbl col.c-tier{width:118px}
+#tbl thead th{position:sticky;top:0;background:var(--card);z-index:3;text-align:right;padding:10px 12px;
+  border-bottom:1.5px solid var(--ink);font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);white-space:nowrap;cursor:pointer;user-select:none;font-weight:650}
+#tbl thead th{text-align:left}#tbl thead th:nth-child(3){text-align:right}
+#tbl thead th:hover{color:var(--ink)}
+#tbl thead th[aria-sort="ascending"]:after{content:"▲";font-size:8px;margin-left:5px}
+#tbl thead th[aria-sort="descending"]:after{content:"▼";font-size:8px;margin-left:5px}
+#tbl tbody td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:baseline;line-height:1.4;overflow-wrap:break-word}#tbl tbody td.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}#tbl tbody td.lbl{color:var(--ink)}#tbl tbody td.meta{color:var(--muted);font-size:11.5px;line-height:1.38}#tbl tbody td.t{white-space:nowrap;font-size:11.5px;color:var(--ink-soft)}
+
+#tbl tbody td:first-child{color:var(--muted);font-size:11.5px}
+#tbl tbody tr:hover td{background:#F7F9F7}
+.tier{font-family:var(--mono);font-size:10.5px;white-space:nowrap}
+.tier.a{color:var(--fb)}.tier.b{color:var(--usb)}.tier.c{color:var(--flag)}
+.key{font-size:11.5px;color:var(--muted);margin-top:9px;display:flex;flex-wrap:wrap;gap:4px 18px}
+
+footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);
+  display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+
+@media (max-width:860px){
+  .idb-logo{height:34px}
+  .masthead h1{white-space:normal;font-size:clamp(24px,6vw,32px)}
+  .masthead{grid-template-columns:1fr}
+  .controls{align-items:flex-start;flex-direction:row;flex-wrap:wrap}
+  .sec-head .sec-note{display:none}
+  .matrix td.cat{width:auto}
+}
+@media print{
+  body{background:#fff;padding:0}
+  .controls,.table-tools{display:none}
+  .card,.kpis,.stat-strip,.table-wrap,.note-cards{break-inside:avoid;box-shadow:none}
+  .table-wrap{max-height:none}
+  section{break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.masthead{grid-template-columns:1fr;row-gap:0}
+.masthead h1{max-width:none;white-space:nowrap}
+.masthead .standfirst{max-width:none;margin-top:10px}
+.masthead .controls{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-top:16px}
+@media (max-width:900px){
+  .masthead h1{white-space:normal;font-size:clamp(22px,4.6vw,32px)}
+  .masthead .controls{justify-content:flex-start}
+}
+.cross{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 18px;margin-bottom:var(--gap);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cross label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.cross select{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);
+  border-radius:var(--radius);background:var(--card);color:var(--ink);min-width:200px}
+.cross .status{font-size:12.5px;color:var(--ink-soft);margin-left:auto;text-align:right}
+.cross .status b{color:var(--fb)}
+
+
+.kpis{grid-template-columns:repeat(4,1fr)}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.map-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap)}
+@media (max-width:960px){.map-grid{grid-template-columns:1fr}}
+#map{width:100%;height:auto;display:block;max-height:640px}
+#map path{cursor:pointer}
+#map path:hover,#map path.on{stroke:#12262B;stroke-width:70}
+#map text{font-family:var(--sans)}
+.tip{position:fixed;pointer-events:none;background:#12262B;color:#fff;font-size:12.5px;padding:9px 11px;border-radius:3px;display:none;z-index:9;line-height:1.4}
+.map-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink-soft);margin:4px 0 10px}
+.map-legend span{display:inline-flex;align-items:center;gap:6px}
+.caveat{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.45}
+.perfis{width:100%;border-collapse:collapse;font-size:13px}
+.perfis th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:650;text-align:right;padding:7px 10px;border-bottom:1.5px solid var(--ink)}
+.perfis th:first-child,.perfis td:first-child{text-align:left}
+.perfis td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.perfis tr:first-child td{font-weight:650}
+.perfis td.hl{color:var(--fb);font-weight:650}
+.tier.d{color:#4E9C90}
+#nzmap{width:100%;height:auto;display:block;max-height:760px;font-family:var(--sans)}
+#nzmap .pt{cursor:pointer}
+#nzmap .pt:hover{stroke:#12262B;stroke-width:2}
+
+.kpis{grid-template-columns:repeat(3,1fr)}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.navbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.navbar a{font-size:12.5px;text-decoration:none;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+.navbar a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.navbar a:hover{border-color:var(--ink-soft)}
+.navbar .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:650;align-self:center;margin-right:4px}
+.mt{margin-top:var(--gap)}
+.note-cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:860px){.note-cards.c3{grid-template-columns:1fr}}
+.matrix td.cat{width:240px}
+.rank{width:100%;border-collapse:collapse;font-size:13px}
+.rank th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:650;text-align:right;padding:7px 10px;border-bottom:1.5px solid var(--ink)}
+.rank th:first-child,.rank td:first-child,.rank th:nth-child(2),.rank td:nth-child(2){text-align:left}
+.rank td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.rank td.n{color:var(--muted);font-family:var(--mono);font-size:11.5px;width:28px}
+.rank tr.tot td{font-weight:650;border-top:1.5px solid var(--ink)}
+.bar-in{display:block;height:9px;background:var(--usb);border-radius:2px}
+.tl{list-style:none;position:relative;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.tl li:first-child{border-top:none}
+.tl .d{font-family:var(--mono);font-size:12px;color:var(--flag);font-weight:600}
+.tl b{display:block;font-weight:650;margin-bottom:2px}
+.tl span{color:var(--ink-soft)}
+</style></head>
+<body><div class="wrap"><img class="idb-logo" alt="Instituto Diáspora Brasil" src="data:image/png;base64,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">
+<header class="masthead"><div><div class="eyebrow">American Community Survey 2024, tabulação do MPI · Open Doors 2026</div><h1>Perfil socioeconômico</h1></div>
+<p class="standfirst">Os imigrantes brasileiros concentram-se nas idades ativas, chegaram majoritariamente depois de 2010 e têm escolaridade superior à média dos imigrantes e dos nativos. Participam mais do mercado de trabalho e têm renda domiciliar mediana mais alta, mas 13% vivem abaixo da linha de pobreza, 20% não têm seguro-saúde e metade dos inquilinos destina ao menos 30% da renda à moradia.</p>
+<div class="controls"><label class="switch"><input type="checkbox" id="tg-labels" checked> Rótulos de dados</label></div></header>
+<nav class="navbar"><span class="lbl">Painéis</span><a href="brasileiros_eua_1_populacao_territorio.html">1 · População e território</a><a href="brasileiros_eua_2_perfil_socioeconomico.html" class=on>2 · Perfil socioeconômico</a><a href="brasileiros_eua_3_status_migratorio.html">3 · Status e política migratória</a><a href="brasileiros_eua_4_economia_transnacional.html">4 · Empreendedorismo e remessas</a></nav><div class="legend"><span><i class="swatch sw-fb"></i> Imigrantes brasileiros</span><span><i class="swatch sw-other"></i> Conjunto dos imigrantes</span><span><i class="swatch sw-lt"></i> Nascidos nos Estados Unidos</span></div><div class="kpis"><div class="kpi accent"><div class="k-label">Idade mediana</div><div class="k-value">40 anos</div><div class="k-sub">Contra 47 dos imigrantes e 37 dos nativos</div></div><div class="kpi accent"><div class="k-label">Chegaram em 2010 ou depois</div><div class="k-value">64%</div><div class="k-sub">Contra 38% do conjunto dos imigrantes</div></div><div class="kpi accent"><div class="k-label">Bacharelado ou mais (25+ anos)</div><div class="k-value">48%</div><div class="k-sub">Contra 36% dos imigrantes e 37% dos nativos</div></div><div class="kpi accent"><div class="k-label">Participação na força de trabalho</div><div class="k-value">73%</div><div class="k-sub">68% dos imigrantes; 63% dos nativos</div></div><div class="kpi accent"><div class="k-label">Renda domiciliar mediana</div><div class="k-value">US$ 87.500</div><div class="k-sub">US$ 82.400 dos imigrantes; US$ 81.400 dos nativos</div></div><div class="kpi model"><div class="k-label">Pobreza e falta de seguro-saúde</div><div class="k-value">13% · 20%</div><div class="k-sub">Abaixo da linha de pobreza · sem seguro-saúde</div></div></div>
+<section><div class="sec-head"><span class="sec-num">01</span><h2>Idade, chegada e sexo</h2><span class="sec-note">ACS 2024, tabulação do MPI</span></div><div class="grid-2"><div class="card"><h3>Idade mediana</h3><div class="universe">Anos. A comunidade brasileira é mais jovem que o conjunto dos imigrantes e ligeiramente mais velha que a população nascida nos EUA.</div><div class="chart-box" style=height:240px><canvas id="c-idade" role="img"></canvas></div></div><div class="card"><h3>População de 18 a 64 anos</h3><div class="universe">Percentual da população. A concentração em idades ativas é típica de fluxos inicialmente associados ao trabalho.</div><div class="chart-box" style=height:240px><canvas id="c-1864" role="img"></canvas></div></div></div><div class="mt"></div><div class="grid-2"><div class="card"><h3>Período de chegada aos Estados Unidos</h3><div class="universe">Percentual dos imigrantes. Quase dois terços dos brasileiros chegaram em 2010 ou depois: uma comunidade de formação recente.</div><div class="chart-box"><canvas id="c-cheg" role="img"></canvas></div></div><div class="card"><h3>Composição por sexo</h3><div class="universe">Percentual dos imigrantes. Os fluxos pioneiros eram predominantemente masculinos; hoje há predominância feminina moderada.</div><div class="chart-box"><canvas id="c-sexo" role="img"></canvas></div></div></div></section><section><div class="sec-head"><span class="sec-num">02</span><h2>Educação e língua</h2><span class="sec-note">ACS 2024 (25 anos ou mais; 5 anos ou mais) · Open Doors 2026</span></div><div class="grid-2"><div class="card"><h3>Escolaridade</h3><div class="universe">Percentual da população de 25 anos ou mais. A proporção de brasileiros com bacharelado supera em 12 pontos a dos imigrantes e em 11 pontos a dos nativos.</div><div class="chart-box"><canvas id="c-edu" role="img"></canvas></div></div><div class="card"><h3>Língua falada em casa e proficiência em inglês</h3><div class="universe">Percentual da população de 5 anos ou mais. Uso disseminado de outro idioma em casa combinado com proficiência em inglês superior à média dos imigrantes.</div><div class="chart-box"><canvas id="c-ling" role="img"></canvas></div></div></div><div class="mt"></div><div class="grid-2"><div class="card"><h3>Estudantes internacionais brasileiros</h3><div class="universe">Open Doors, anos acadêmicos selecionados. Recuperação após a queda de 2016–17, ainda abaixo do pico de 2014–15. Em 2025–26 o Brasil cresceu 3,8%, enquanto o total caiu 2,7%.</div><div class="chart-box"><canvas id="c-od" role="img"></canvas></div></div><div class="card"><h3>Principais origens latino-americanas, 2025–26</h3><div class="universe">Estudantes internacionais. O Brasil é a primeira origem da América Latina e a décima no total, com 1,6% dos 1.146.163 estudantes.</div><div class="chart-box"><canvas id="c-odla" role="img"></canvas></div></div></div></section><section><div class="sec-head"><span class="sec-num">03</span><h2>Trabalho, renda e moradia</h2><span class="sec-note">ACS 2024; força de trabalho civil e domicílios</span></div><div class="grid-2"><div class="card"><h3>Participação na força de trabalho civil</h3><div class="universe">Percentual da população de 16 anos ou mais. Reflete a estrutura etária e o peso do trabalho nos projetos migratórios.</div><div class="chart-box" style=height:230px><canvas id="c-part" role="img"></canvas></div></div><div class="card"><h3>Distribuição ocupacional dos brasileiros ocupados</h3><div class="universe">Percentual dos ocupados. Gestão, negócios, ciências e artes e serviços reúnem quase dois terços; os demais grupos são o complemento.</div><div class="chart-box" style=height:230px><canvas id="c-ocup" role="img"></canvas></div></div></div><div class="mt"></div><div class="grid-2"><div class="card"><h3>Renda domiciliar mediana</h3><div class="universe">Dólares correntes de 2024. O indicador agrega vários trabalhadores e não capta diferenças de custo de vida entre Boston, Miami e Orlando.</div><div class="chart-box" style=height:240px><canvas id="c-renda" role="img"></canvas></div></div><div class="card"><h3>Taxa de pobreza</h3><div class="universe">Percentual de pessoas abaixo da linha oficial de pobreza. Renda mediana alta e pobreza no mesmo patamar indicam desigualdade interna.</div><div class="chart-box" style=height:240px><canvas id="c-pob" role="img"></canvas></div></div></div><div class="mt"></div><div class="grid-2"><div class="card"><h3>Condição de ocupação do domicílio</h3><div class="universe">Domicílios cujo responsável nasceu no Brasil. A dependência do aluguel é consistente com a chegada recente e a concentração em metrópoles caras.</div><div class="chart-box" style=height:250px><canvas id="c-mor" role="img"></canvas></div></div><div class="card"><h3>Sobrecarga de custos habitacionais e superlotação</h3><div class="universe">Percentual aproximado dos domicílios de cada grupo que destinam 30% ou mais da renda à moradia; superlotação sobre o total de domicílios brasileiros.</div><div class="chart-box" style=height:250px><canvas id="c-onus" role="img"></canvas></div></div></div><div class="mt"></div><div class="strip-head"><b>Uma comunidade qualificada e internamente desigual</b><span>Os indicadores combinam alta escolaridade e participação no trabalho com pobreza, ausência de seguro-saúde e sobrecarga habitacional próximas ou acima das do conjunto da população.</span></div><div class="stat-strip"><div class="stat"><div class="s-label">Ocupações de nível superior</div><div class="s-value">42%</div><div class="s-cmp">Gestão, negócios, ciências e artes</div></div><div class="stat"><div class="s-label">Ocupações de serviços</div><div class="s-value">22%</div><div class="s-cmp">Dos brasileiros ocupados</div></div><div class="stat"><div class="s-label">Sem seguro-saúde</div><div class="s-value alert">20%</div><div class="s-cmp">Dos imigrantes brasileiros</div></div><div class="stat"><div class="s-label">Inquilinos sobrecarregados</div><div class="s-value alert">≈ 50%</div><div class="s-cmp">30% ou mais da renda com aluguel</div></div></div></section>
+<footer><span>Fonte: U.S. Census Bureau, American Community Survey 2024 (tabulações do Migration Policy Institute); Institute of International Education, Open Doors 2026. Os indicadores de perfil por país de nascimento mais recentes disponíveis referem-se a 2024.</span><span>Instituto Diáspora Brasil · dezembro de 2026</span></footer></div>
+<script>const SPECS=[{"id": "c-idade", "labels": ["Idade mediana (anos)"], "ds": [{"label": "Brasileiros", "data": [40], "color": "fb"}, {"label": "Conjunto dos imigrantes", "data": [47], "color": "other"}, {"label": "Nascidos nos EUA", "data": [37], "color": "lt"}], "legend": true, "fmt": {}, "max": 50, "step": 10}, {"id": "c-1864", "labels": ["18 a 64 anos"], "ds": [{"label": "Brasileiros", "data": [81], "color": "fb"}, {"label": "Conjunto dos imigrantes", "data": [76], "color": "other"}, {"label": "Nascidos nos EUA", "data": [58], "color": "lt"}], "legend": true, "fmt": {"suf": "%"}, "max": 100, "step": 20}, {"id": "c-cheg", "labels": ["Antes de 2000", "2000–2009", "2010 ou depois"], "ds": [{"label": "Brasileiros", "data": [18, 18, 64], "color": "fb"}, {"label": "Conjunto dos imigrantes", "data": [41, 21, 38], "color": "other"}], "legend": true, "fmt": {"suf": "%"}, "max": 80, "step": 20}, {"id": "c-sexo", "labels": ["Mulheres", "Homens"], "ds": [{"label": "Brasileiros", "data": [54.5, 45.5], "color": "fb"}, {"label": "Conjunto dos imigrantes", "data": [51, 49], "color": "other"}], "legend": true, "fmt": {"d": 1, "suf": "%"}, "ax": {"suf": "%"}, "max": 70, "step": 10}, {"id": "c-edu", "labels": ["Bacharelado ou mais", "Ensino médio ou mais", "Sem ensino médio"], "ds": [{"label": "Brasileiros", "data": [48, 90, 10], "color": "fb"}, {"label": "Conjunto dos imigrantes", "data": [36, 76, 24], "color": "other"}, {"label": "Nascidos nos EUA", "data": [37, 93, 7], "color": "lt"}], "legend": true, "fmt": {"suf": "%"}, "max": 100, "step": 20}, {"id": "c-od", "labels": ["2014–15", "2016–17", "2024–25", "2025–26"], "ds": [{"label": "Estudantes brasileiros", "data": [23675, 13089, 17277, 17934], "color": ["other", "other", "other", "fb"]}], "fmt": {}, "max": 26000, "step": 5000}, {"id": "c-odla", "h": true, "labels": ["Brasil", "México", "Colômbia"], "ds": [{"label": "Estudantes, 2025–26", "data": [17934, 15670, 10676], "color": ["fb", "other", "other"]}], "fmt": {}, "max": 20000, "step": 5000}, {"id": "c-ling", "labels": [["Só inglês", "em casa"], ["Outro idioma", "em casa"], ["Inglês abaixo", "de “muito bem”"], ["Outro idioma e", "inglês “muito bem”"]], "ds": [{"label": "Brasileiros", "data": [9, 91, 40, 51], "color": "fb"}, {"label": "Conjunto dos imigrantes", "data": [16, 84, 47, 37], "color": "other"}], "legend": true, "fmt": {"suf": "%"}, "max": 100, "step": 20}, {"id": "c-part", "labels": ["Força de trabalho civil"], "ds": [{"label": "Brasileiros", "data": [73], "color": "fb"}, {"label": "Conjunto dos imigrantes", "data": [68], "color": "other"}, {"label": "Nascidos nos EUA", "data": [63], "color": "lt"}], "legend": true, "fmt": {"suf": "%"}, "max": 80, "step": 20}, {"id": "c-ocup", "h": true, "labels": ["Gestão, negócios, ciências e artes", "Serviços", "Demais grupos ocupacionais"], "ds": [{"label": "Brasileiros ocupados", "data": [42, 22, 36], "color": ["fb", "fb", "other"]}], "fmt": {"suf": "%"}, "max": 50, "step": 10}, {"id": "c-renda", "labels": ["Renda domiciliar mediana"], "ds": [{"label": "Brasileiros", "data": [87500], "color": "fb"}, {"label": "Conjunto dos imigrantes", "data": [82400], "color": "other"}, {"label": "Nascidos nos EUA", "data": [81400], "color": "lt"}], "legend": true, "fmt": {"pre": "US$ "}, "max": 100000, "step": 20000}, {"id": "c-pob", "labels": ["Abaixo da linha de pobreza"], "ds": [{"label": "Brasileiros", "data": [13], "color": "fb"}, {"label": "Conjunto dos imigrantes", "data": [14], "color": "other"}, {"label": "Nascidos nos EUA", "data": [12], "color": "lt"}], "legend": true, "fmt": {"suf": "%"}, "max": 16, "step": 4}, {"id": "c-mor", "labels": ["Proprietários", "Inquilinos"], "ds": [{"label": "Domicílios chefiados por brasileiros", "data": [45, 55], "color": ["fb", "usb"]}], "fmt": {"suf": "%"}, "max": 70, "step": 10}, {"id": "c-onus", "labels": ["Proprietários com hipoteca", "Inquilinos", "Superlotação (>1 pessoa/cômodo)"], "ds": [{"label": "Domicílios brasileiros", "data": [30, 50, 4], "color": ["fb", "flag", "other"]}], "fmt": {"pre": "≈ ", "suf": "%"}, "ax": {"suf": "%"}, "max": 60, "step": 10}];
+const C={fb:"#1B7A6B",usb:"#C0802A",other:"#7D8F97",flag:"#A8452F",line:"#DBE2DE",muted:"#6E838A",ink:"#12262B",lt:"#B5C3BE"};
+Chart.defaults.font.family=getComputedStyle(document.body).fontFamily;Chart.defaults.font.size=11.5;Chart.defaults.color=C.muted;Chart.defaults.animation=false;Chart.defaults.maintainAspectRatio=false;
+const col=c=>Array.isArray(c)?c.map(x=>C[x]||x):(C[c]||c);
+const F=f=>v=>v==null?"":(f.pre||"")+Number(v).toLocaleString("pt-BR",{minimumFractionDigits:f.d||0,maximumFractionDigits:f.d||0})+(f.suf||"");
+const FM={};const LBL=document.getElementById("tg-labels");
+const lab={id:"lab",afterDatasetsDraw(ch){if(LBL&&!LBL.checked)return;const fm=FM[ch.canvas.id];if(!fm||fm.nolab)return;const ctx=ch.ctx,h=ch.options.indexAxis==="y";ctx.save();ctx.font="600 10.5px "+Chart.defaults.font.family;ctx.fillStyle="#3C575E";
+ ch.data.datasets.forEach((ds,di)=>{const m=ch.getDatasetMeta(di);if(m.hidden)return;m.data.forEach((el,i)=>{const v=ds.data[i];if(v==null)return;if(fm.onlyLast&&i!==ds.data.length-1)return;const t=fm.f(v);
+ if(fm.stack){const yb=(el.y+el.base)/2;ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(t,el.x,yb);ctx.fillStyle="#3C575E";if(di===ch.data.datasets.length-1){const tot=fm.tot?fm.tot[i]:ch.data.datasets.reduce((a,d)=>a+(d.data[i]||0),0);ctx.textBaseline="bottom";ctx.font="700 11.5px "+Chart.defaults.font.family;ctx.fillText(fm.f(Math.round(tot*10)/10),el.x,el.y-5);ctx.font="600 10.5px "+Chart.defaults.font.family;}}else if(h){ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(t,el.x+6,el.y);}else if(ch.config.type==="line"){ctx.textAlign="center";ctx.textBaseline="bottom";ctx.fillText(t,el.x,el.y-7);}else{ctx.textAlign="center";if(v<0){ctx.textBaseline="top";ctx.fillText(t,el.x,el.y+5);}else{ctx.textBaseline="bottom";ctx.fillText(t,el.x,el.y-5);}}});});ctx.restore();}};
+const CH={};
+function mk(s){const h=!!s.h, f=F(s.fmt||{}), ax=s.ax?F(s.ax):f; FM[s.id]={f,onlyLast:s.onlyLast,nolab:s.nolab,stack:!!s.stacked,tot:s.tot};
+ const val={grid:{color:C.line,drawTicks:false},border:{display:false},beginAtZero:true,ticks:{callback:v=>ax(v)},grace:s.max==null?"14%":0};
+ if(s.min!=null)val.min=s.min; if(s.max!=null)val.max=s.max; if(s.step)val.ticks.stepSize=s.step;
+ const cat={grid:{display:false},border:{color:C.line},ticks:{autoSkip:false,maxRotation:0}};
+ if(s.stacked){val.stacked=true;cat.stacked=true;} if(s.type==="line")cat.offset=true;
+ const ds=s.ds.map(d=>{const o={label:d.label,data:d.data,borderWidth:0,borderRadius:2,barPercentage:.8,categoryPercentage:.76,backgroundColor:col(d.color),borderColor:col(d.color)};
+   if(s.type==="line"){Object.assign(o,{borderWidth:2,pointRadius:3.5,tension:0,fill:!!d.fill,backgroundColor:d.fill?"rgba(27,122,107,.08)":col(d.color),spanGaps:true,borderDash:d.dash||[]});}
+   return o;});
+ CH[s.id]=new Chart(document.getElementById(s.id),{type:s.type||"bar",data:{labels:s.labels,datasets:ds},
+  options:{indexAxis:h?"y":"x",layout:{padding:{top:8,right:h?70:14,left:6}},plugins:{legend:{display:!!s.legend,position:"bottom",labels:{boxWidth:9,boxHeight:9,padding:11,usePointStyle:true,pointStyle:"rectRounded"}},
+  tooltip:{backgroundColor:C.ink,padding:9,cornerRadius:3,callbacks:{label:c=>" "+(c.dataset.label?c.dataset.label+": ":"")+f(h?c.parsed.x:c.parsed.y)}}},scales:h?{x:val,y:cat}:{x:cat,y:val}},plugins:[lab]});}
+SPECS.forEach(mk);
+if(LBL)LBL.addEventListener("change",()=>Object.values(CH).forEach(c=>c.update()));
+</script></body></html>
